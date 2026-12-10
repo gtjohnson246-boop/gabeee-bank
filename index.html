@@ -29,7 +29,11 @@
     .signin-panel{max-width:500px;margin:48px auto;text-align:center}
     .signin-panel h1{font-size:28px}
     .signin-panel .sub{margin-bottom:18px}
-    .google-holder{display:flex;justify-content:center;min-height:44px}
+    .auth-mode-switch{display:flex;gap:8px;max-width:320px;margin:0 auto 18px}
+    .auth-mode{flex:1;background:#eef3f6;color:#33445a}
+    .auth-mode.active{background:#176d58;color:#fff}
+    .auth-form{text-align:left}
+    .auth-form .button{width:100%}
     .signin-error{margin-top:14px;color:#b42318;font-size:13px;min-height:20px}
     .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;color:#617185;font-size:13px}
     .toolbar strong{color:#283b50;overflow-wrap:anywhere}
@@ -76,37 +80,51 @@
 <body>
   <div class="shell">
     <header><div class="brand"><div class="logo" aria-hidden="true">G</div>Gabeee Bank</div><span class="tag">Demo</span></header>
-    <div class="notice"><strong>Demo only — no real money moves.</strong> Sign in with Google to find other demo users. Transfers are simulations only; this app is not a bank or payment service.</div>
+    <div class="notice"><strong>Demo only — balances are virtual.</strong> Create an account to find other demo users and transfer demo funds. No real money is moved; this app is not a bank or payment service.</div>
     <main>
       <section id="sign-in-panel" class="card signin-panel">
         <h1>Welcome to Gabeee Bank</h1>
-        <p class="sub">Sign in with Google to search for another signed-in demo account and simulate a transfer.</p>
-        <div id="google-button" class="google-holder"></div>
+        <p class="sub">Sign in or create a demo account. New accounts start with a $0 balance.</p>
+        <div class="auth-mode-switch" role="tablist" aria-label="Account access">
+          <button id="login-mode" class="button auth-mode active" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="register-mode" class="button auth-mode" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="login-form" class="auth-form">
+          <div class="field"><label for="login-username">Username</label><input id="login-username" name="username" autocomplete="username" maxlength="24" required></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
+          <button class="button" type="submit">Sign in</button>
+        </form>
+        <form id="register-form" class="auth-form" hidden>
+          <div class="field"><label for="register-username">Username</label><input id="register-username" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required></div>
+          <div class="field"><label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><div class="hint">Use at least 8 characters.</div></div>
+          <button class="button" type="submit">Create account</button>
+        </form>
+        <div id="seeded-account-note" class="hint" hidden>A seeded @gabeee demo account is available.</div>
         <div id="signin-status" class="signin-error" role="status" aria-live="polite"></div>
       </section>
       <section id="bank-panel" hidden>
         <div class="toolbar">
-          <div>Signed in as <strong id="user-email"></strong></div>
+          <div>Signed in as <strong id="user-name"></strong></div>
           <div class="toolbar-actions"><span>Demo account</span><button id="sign-out" class="button secondary" type="button">Sign out</button></div>
         </div>
         <div class="layout">
           <div>
-            <div class="card balance"><div class="balance-title"><small>Demo transfer limit</small><div class="amount">No limit</div></div><div id="user-account" class="account"></div></div>
+            <div class="card balance"><div class="balance-title"><small>Demo account balance</small><div id="balance-amount" class="amount">$0.00</div></div><div id="user-account" class="account"></div></div>
             <div class="card history"><div class="history-title"><h2>Recent simulated transfers</h2><span id="transfer-count">0 transfers</span></div><div id="transaction-list" class="empty">Your simulated transfers will appear here.</div></div>
           </div>
           <section class="card">
             <h2>Send a transfer</h2>
-            <p class="sub">Find another Google-verified demo user. No money is moved.</p>
+            <p class="sub">Find another demo account and transfer virtual funds.</p>
             <form id="transfer-form" novalidate>
               <div class="field">
-                <label for="recipient-search">Search demo accounts</label>
-                <input id="recipient-search" type="search" autocomplete="off" placeholder="Search by name or email" maxlength="80" aria-controls="account-results">
+                <label for="recipient-search">Search accounts</label>
+                <input id="recipient-search" type="search" autocomplete="off" placeholder="Search by username" maxlength="24" aria-controls="account-results">
                 <div id="account-results" class="suggestions" role="listbox" aria-label="Matching demo accounts" hidden></div>
                 <div id="selected-recipient" class="selected-recipient" hidden>
-                  <div><strong id="selected-name"></strong><span id="selected-email"></span></div>
+                  <div><strong id="selected-name"></strong><span id="selected-username"></span></div>
                   <button id="clear-recipient" class="button secondary" type="button">Change</button>
                 </div>
-                <div class="hint">Only accounts that have signed in to this running demo can be found.</div>
+                <div class="hint">Only accounts registered on this running demo can be found.</div>
               </div>
               <div class="field"><label for="amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div><div class="hint">No real balance or funds are used.</div></div>
               <button class="button" type="submit">Simulate transfer</button>
@@ -116,7 +134,7 @@
         </div>
       </section>
     </main>
-    <footer>Gabeee Bank demo · Google sign-in · Simulated transfers only · Not a financial service</footer>
+    <footer>Gabeee Bank demo · Virtual balances only · No real money moves · Not a financial service</footer>
   </div>
   <script src="./api-config.js"></script>
   <script>
@@ -124,22 +142,28 @@
       const signInPanel = document.getElementById('sign-in-panel');
       const bankPanel = document.getElementById('bank-panel');
       const signInStatus = document.getElementById('signin-status');
-      const userEmail = document.getElementById('user-email');
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const loginModeButton = document.getElementById('login-mode');
+      const registerModeButton = document.getElementById('register-mode');
+      const seededAccountNote = document.getElementById('seeded-account-note');
+      const userName = document.getElementById('user-name');
       const userAccount = document.getElementById('user-account');
+      const balanceAmount = document.getElementById('balance-amount');
       const signOutButton = document.getElementById('sign-out');
       const transferForm = document.getElementById('transfer-form');
       const searchInput = document.getElementById('recipient-search');
       const accountResults = document.getElementById('account-results');
       const selectedRecipient = document.getElementById('selected-recipient');
       const selectedName = document.getElementById('selected-name');
-      const selectedEmail = document.getElementById('selected-email');
+      const selectedUsername = document.getElementById('selected-username');
       const clearRecipientButton = document.getElementById('clear-recipient');
       const amountInput = document.getElementById('amount-input');
       const transferStatus = document.getElementById('transfer-status');
       const transactionList = document.getElementById('transaction-list');
       const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
       const apiBaseUrl = (window.GABEEE_API_BASE_URL || '').replace(/\/+$/, '');
-      let googleCredential = '';
+      let sessionToken = sessionStorage.getItem('gabeee_session') || '';
       let recipientAccount = null;
       let searchTimeout;
       let searchController;
@@ -147,7 +171,7 @@
       async function request(url, options = {}) {
         const headers = {...(options.headers || {})};
         if (options.body) headers['Content-Type'] = 'application/json';
-        if (googleCredential) headers.Authorization = `Bearer ${googleCredential}`;
+        if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
         const response = await fetch(`${apiBaseUrl}${url}`, {credentials:'omit', ...options, headers});
         const body = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -159,7 +183,8 @@
       }
 
       function showSignedOut(message = '') {
-        googleCredential = '';
+        sessionToken = '';
+        sessionStorage.removeItem('gabeee_session');
         bankPanel.hidden = true;
         signInPanel.hidden = false;
         signInStatus.textContent = message;
@@ -168,8 +193,9 @@
       function showSignedIn(user) {
         signInPanel.hidden = true;
         bankPanel.hidden = false;
-        userEmail.textContent = user.email;
-        userAccount.textContent = user.name;
+        userName.textContent = `@${user.username}`;
+        userAccount.textContent = `@${user.username}`;
+        balanceAmount.textContent = money(user.balanceCents);
       }
 
       function clearAccountResults(message = '') {
@@ -187,7 +213,7 @@
         accountResults.replaceChildren();
         accountResults.hidden = false;
         if (!accounts.length) {
-          clearAccountResults('No matching signed-in demo accounts.');
+          clearAccountResults('No matching registered demo accounts.');
           return;
         }
         for (const account of accounts) {
@@ -196,14 +222,12 @@
           button.className = 'suggestion';
           button.setAttribute('role', 'option');
           const name = document.createElement('strong');
-          name.textContent = account.name;
-          const email = document.createElement('span');
-          email.textContent = account.email;
-          button.append(name, email);
+          name.textContent = `@${account.username}`;
+          button.append(name);
           button.addEventListener('click', () => {
             recipientAccount = account;
-            selectedName.textContent = account.name;
-            selectedEmail.textContent = account.email;
+            selectedName.textContent = `@${account.username}`;
+            selectedUsername.textContent = 'Demo account';
             selectedRecipient.hidden = false;
             searchInput.value = '';
             searchInput.hidden = true;
@@ -233,34 +257,50 @@
         }
       }
 
-      function loadGoogleButton(clientId) {
-        if (!clientId) {
-          signInStatus.textContent = 'Google sign-in is not configured. Set GOOGLE_CLIENT_ID and restart the server.';
-          return;
-        }
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.defer = true;
-        script.onload = () => {
-          window.google.accounts.id.initialize({
-            client_id: clientId,
-            callback: async ({credential}) => {
-              signInStatus.textContent = '';
-              try {
-                const result = await request('/api/auth/google', {method:'POST', body:JSON.stringify({credential})});
-                googleCredential = credential;
-                showSignedIn(result.user);
-              } catch (error) {
-                signInStatus.textContent = error.message;
-              }
-            }
-          });
-          window.google.accounts.id.renderButton(document.getElementById('google-button'), {theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});
-        };
-        script.onerror = () => { signInStatus.textContent = 'Google sign-in could not be loaded. Check your connection and try again.'; };
-        document.head.append(script);
+      function setAuthMode(mode) {
+        const registering = mode === 'register';
+        loginForm.hidden = registering;
+        registerForm.hidden = !registering;
+        loginModeButton.classList.toggle('active', !registering);
+        registerModeButton.classList.toggle('active', registering);
+        loginModeButton.setAttribute('aria-selected', String(!registering));
+        registerModeButton.setAttribute('aria-selected', String(registering));
+        signInStatus.textContent = '';
       }
+
+      async function submitAuthForm(form, endpoint) {
+        signInStatus.textContent = '';
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const result = await request(endpoint, {
+            method:'POST',
+            body:JSON.stringify({
+              username:form.elements.username.value,
+              password:form.elements.password.value
+            })
+          });
+          sessionToken = result.sessionToken;
+          sessionStorage.setItem('gabeee_session', sessionToken);
+          form.reset();
+          showSignedIn(result.user);
+        } catch (error) {
+          signInStatus.textContent = error.message;
+        } finally {
+          submitButton.disabled = false;
+        }
+      }
+
+      loginModeButton.addEventListener('click', () => setAuthMode('login'));
+      registerModeButton.addEventListener('click', () => setAuthMode('register'));
+      loginForm.addEventListener('submit', event => {
+        event.preventDefault();
+        submitAuthForm(loginForm, '/api/auth/login');
+      });
+      registerForm.addEventListener('submit', event => {
+        event.preventDefault();
+        submitAuthForm(registerForm, '/api/auth/register');
+      });
 
       searchInput.addEventListener('input', () => {
         recipientAccount = null;
@@ -278,7 +318,12 @@
       });
 
       signOutButton.addEventListener('click', async () => {
-        googleCredential = '';
+        let errorMessage = '';
+        try {
+          await request('/api/auth/logout', {method:'POST'});
+        } catch (error) {
+          errorMessage = error.message;
+        }
         transferForm.reset();
         transactionList.className = 'empty';
         transactionList.textContent = 'Your simulated transfers will appear here.';
@@ -287,7 +332,7 @@
         selectedRecipient.hidden = true;
         searchInput.hidden = false;
         clearAccountResults();
-        showSignedOut();
+        showSignedOut(errorMessage);
       });
 
       transferForm.addEventListener('submit', async event => {
@@ -307,7 +352,8 @@
         }
         const cents = Math.round(amount * 100);
         try {
-          const result = await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipientId:recipientAccount.id,amountCents:cents})});
+          const result = await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipientUsername:recipientAccount.username,amountCents:cents})});
+          balanceAmount.textContent = money(result.balanceCents);
           if (transactionList.classList.contains('empty')) {
             transactionList.className = '';
             transactionList.replaceChildren();
@@ -317,7 +363,7 @@
           const details = document.createElement('div');
           const who = document.createElement('div');
           who.className = 'who';
-          who.textContent = `${result.recipient.name} · ${result.recipient.email}`;
+          who.textContent = `@${result.recipient.username}`;
           const when = document.createElement('div');
           when.className = 'when';
           when.textContent = `Simulated · ${new Date().toLocaleString()}`;
@@ -330,7 +376,7 @@
           const count = transactionList.querySelectorAll('.row').length;
           document.getElementById('transfer-count').textContent = `${count} ${count === 1 ? 'transfer' : 'transfers'}`;
           transferStatus.classList.add('success');
-          transferStatus.textContent = `Simulated ${money(cents)} to ${result.recipient.email}. No money was sent.`;
+          transferStatus.textContent = `Transferred ${money(cents)} in demo funds to @${result.recipient.username}. No real money was sent.`;
           amountInput.value = '';
         } catch (error) {
           if (error.status === 401) showSignedOut(error.message);
@@ -342,7 +388,15 @@
       async function initialize() {
         try {
           const config = await request('/api/config');
-          loadGoogleButton(config.googleClientId);
+          seededAccountNote.hidden = !config.gabeeeAccountAvailable;
+          if (sessionToken) {
+            try {
+              const result = await request('/api/me');
+              showSignedIn(result.user);
+            } catch (error) {
+              showSignedOut(error.message);
+            }
+          }
         } catch (error) {
           signInStatus.textContent = error.message;
         }
