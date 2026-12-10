@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: gabeee-bank-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://gtjohnson246-boop.github.io

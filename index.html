@@ -6,26 +6,108 @@
   <meta name="theme-color" content="#101c2c">
   <title>Gabeee Bank — Demo</title>
   <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142235;background:#f4f7fb;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh}.shell{max-width:1040px;margin:auto;padding:28px 24px 48px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:-.03em}.logo{width:42px;height:42px;border-radius:13px;background:#1a705c;color:white;display:grid;place-items:center;font-size:20px}.tag{border:1px solid #d5e0eb;border-radius:999px;padding:8px 12px;color:#516276;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.notice{background:#fff7e6;border:1px solid #f1d89b;color:#755517;border-radius:12px;padding:13px 16px;font-size:13px;line-height:1.55;margin-bottom:22px}.layout{display:grid;grid-template-columns:1fr .85fr;gap:20px}.card{background:white;border:1px solid #e3eaf1;border-radius:18px;padding:25px;box-shadow:0 8px 25px rgba(28,53,81,.045)}h1{font-size:30px;letter-spacing:-.04em;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px;letter-spacing:-.025em}.sub{color:#718096;font-size:14px;line-height:1.6;margin:0 0 21px}.button{border:0;border-radius:10px;padding:12px 15px;background:#176d58;color:#fff;font:inherit;font-weight:700;cursor:pointer}.button:hover{background:#105743}.button:disabled{background:#9ca9b4;cursor:not-allowed}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;color:#617185;font-size:13px}.toolbar strong{color:#283b50;overflow-wrap:anywhere}.balance{background:linear-gradient(130deg,#142c3f,#1a705c);color:white;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}.balance:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}.balance small{color:#c4d9d4;font-weight:600}.amount{font-size:34px;font-weight:760;letter-spacing:-.05em;margin-top:8px}.balance-title,.account{z-index:1}.account{font-size:13px;color:#d0dfdd;overflow-wrap:anywhere}label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#33445a}.field{margin-bottom:16px}input{width:100%;border:1px solid #d7e0e9;border-radius:10px;padding:12px 13px;font:inherit;color:#142235;outline:none;background:white}input:focus{border-color:#26866c;box-shadow:0 0 0 3px #26866c20}input:disabled{background:#f0f3f6;color:#788696}.amount-wrap{position:relative}.amount-wrap span{position:absolute;left:13px;top:12px;color:#586b7d}.amount-wrap input{padding-left:29px}.hint{font-size:11px;color:#8492a2;margin-top:6px}.status{min-height:20px;margin-top:12px;font-size:13px;line-height:1.45}.error{color:#b42318}.success{color:#176d58}.history{margin-top:20px}.history-title{display:flex;justify-content:space-between;margin-bottom:12px}.history-title span{font-size:12px;color:#8090a1}.empty{padding:20px 12px;text-align:center;color:#8391a0;font-size:13px;border:1px dashed #dce5ed;border-radius:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #edf1f5}.who{font-size:13px;font-weight:650;overflow-wrap:anywhere}.when{font-size:11px;color:#8996a5;margin-top:4px}.sent{font-size:14px;font-weight:700;color:#b34848;white-space:nowrap}.signed-in[hidden],.sign-in[hidden]{display:none}footer{margin-top:22px;color:#8895a4;font-size:11px;text-align:center}.signin-panel{max-width:500px;margin:48px auto;text-align:center}.signin-panel h1{font-size:28px}.signin-panel .sub{margin-bottom:18px}.google-holder{display:flex;justify-content:center;min-height:44px}.signin-error{margin-top:14px;color:#b42318;font-size:13px;min-height:20px}@media(max-width:760px){.shell{padding:20px 16px 34px}.layout{grid-template-columns:1fr}.card{padding:20px}.signin-panel{margin:28px auto}.toolbar{align-items:flex-start}}
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142235;background:#f4f7fb;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;min-height:100vh}
+    .shell{max-width:1040px;margin:auto;padding:28px 24px 48px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:-.03em}
+    .logo{width:42px;height:42px;border-radius:13px;background:#1a705c;color:white;display:grid;place-items:center;font-size:20px}
+    .tag{border:1px solid #d5e0eb;border-radius:999px;padding:8px 12px;color:#516276;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+    .notice{background:#fff7e6;border:1px solid #f1d89b;color:#755517;border-radius:12px;padding:13px 16px;font-size:13px;line-height:1.55;margin-bottom:22px}
+    .layout{display:grid;grid-template-columns:1fr .85fr;gap:20px}
+    .card{background:white;border:1px solid #e3eaf1;border-radius:18px;padding:25px;box-shadow:0 8px 25px rgba(28,53,81,.045)}
+    h1{font-size:30px;letter-spacing:-.04em;margin:0 0 8px}
+    h2{font-size:18px;margin:0 0 8px;letter-spacing:-.025em}
+    .sub{color:#718096;font-size:14px;line-height:1.6;margin:0 0 21px}
+    .button{border:0;border-radius:10px;padding:12px 15px;background:#176d58;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .button:hover{background:#105743}
+    .button:disabled{background:#9ca9b4;cursor:not-allowed}
+    .button.secondary{background:#eef3f6;color:#33445a}
+    .button.secondary:hover{background:#e2e9ee}
+    .signin-panel{max-width:500px;margin:48px auto;text-align:center}
+    .signin-panel h1{font-size:28px}
+    .signin-panel .sub{margin-bottom:18px}
+    .google-holder{display:flex;justify-content:center;min-height:44px}
+    .signin-error{margin-top:14px;color:#b42318;font-size:13px;min-height:20px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;color:#617185;font-size:13px}
+    .toolbar strong{color:#283b50;overflow-wrap:anywhere}
+    .toolbar-actions{display:flex;align-items:center;gap:12px}
+    .balance{background:linear-gradient(130deg,#142c3f,#1a705c);color:white;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+    .balance:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+    .balance small{color:#c4d9d4;font-weight:600}
+    .amount{font-size:34px;font-weight:760;letter-spacing:-.05em;margin-top:8px}
+    .balance-title,.account{z-index:1}
+    .account{font-size:13px;color:#d0dfdd;overflow-wrap:anywhere}
+    label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#33445a}
+    .field{margin-bottom:16px}
+    input{width:100%;border:1px solid #d7e0e9;border-radius:10px;padding:12px 13px;font:inherit;color:#142235;outline:none;background:white}
+    input:focus{border-color:#26866c;box-shadow:0 0 0 3px #26866c20}
+    .amount-wrap{position:relative}
+    .amount-wrap span{position:absolute;left:13px;top:12px;color:#586b7d}
+    .amount-wrap input{padding-left:29px}
+    .hint{font-size:11px;color:#8492a2;margin-top:6px}
+    .suggestions{margin-top:6px;border:1px solid #e0e7ed;border-radius:10px;overflow:hidden}
+    .suggestion{display:block;width:100%;border:0;border-bottom:1px solid #edf1f5;background:white;padding:11px 12px;text-align:left;font:inherit;cursor:pointer}
+    .suggestion:last-child{border-bottom:0}
+    .suggestion:hover,.suggestion:focus{background:#f3f8f6;outline:none}
+    .suggestion strong{display:block;font-size:13px;color:#283b50}
+    .suggestion span{display:block;font-size:12px;color:#718096;margin-top:3px}
+    .search-status{font-size:12px;color:#718096;padding:10px 12px}
+    .selected-recipient{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #cfe2db;background:#f3f8f6;border-radius:10px;font-size:13px}
+    .selected-recipient strong{display:block;color:#283b50}
+    .selected-recipient span{display:block;color:#718096;margin-top:3px}
+    .status{min-height:20px;margin-top:12px;font-size:13px;line-height:1.45}
+    .error{color:#b42318}
+    .success{color:#176d58}
+    .history{margin-top:20px}
+    .history-title{display:flex;justify-content:space-between;margin-bottom:12px}
+    .history-title span{font-size:12px;color:#8090a1}
+    .empty{padding:20px 12px;text-align:center;color:#8391a0;font-size:13px;border:1px dashed #dce5ed;border-radius:12px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #edf1f5}
+    .who{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+    .when{font-size:11px;color:#8996a5;margin-top:4px}
+    .sent{font-size:14px;font-weight:700;color:#b34848;white-space:nowrap}
+    footer{margin-top:22px;color:#8895a4;font-size:11px;text-align:center}
+    @media(max-width:760px){.shell{padding:20px 16px 34px}.layout{grid-template-columns:1fr}.card{padding:20px}.signin-panel{margin:28px auto}.toolbar{align-items:flex-start}.toolbar-actions{align-items:flex-end;flex-direction:column;gap:6px}}
   </style>
 </head>
 <body>
   <div class="shell">
     <header><div class="brand"><div class="logo" aria-hidden="true">G</div>Gabeee Bank</div><span class="tag">Demo</span></header>
-    <div class="notice"><strong>Demo only — no real money moves.</strong> This public demo has no sign-in. Transfers are simulations only; this app is not a bank or payment service.</div>
+    <div class="notice"><strong>Demo only — no real money moves.</strong> Sign in with Google to find other demo users. Transfers are simulations only; this app is not a bank or payment service.</div>
     <main>
-      <section>
-        <div class="toolbar"><div>Demo account</div></div>
+      <section id="sign-in-panel" class="card signin-panel">
+        <h1>Welcome to Gabeee Bank</h1>
+        <p class="sub">Sign in with Google to search for another signed-in demo account and simulate a transfer.</p>
+        <div id="google-button" class="google-holder"></div>
+        <div id="signin-status" class="signin-error" role="status" aria-live="polite"></div>
+      </section>
+      <section id="bank-panel" hidden>
+        <div class="toolbar">
+          <div>Signed in as <strong id="user-email"></strong></div>
+          <div class="toolbar-actions"><span>Demo account</span><button id="sign-out" class="button secondary" type="button">Sign out</button></div>
+        </div>
         <div class="layout">
           <div>
-            <div class="card balance"><div class="balance-title"><small>Demo transfer limit</small><div class="amount">No limit</div></div><div class="account">Public demo account</div></div>
+            <div class="card balance"><div class="balance-title"><small>Demo transfer limit</small><div class="amount">No limit</div></div><div id="user-account" class="account"></div></div>
             <div class="card history"><div class="history-title"><h2>Recent simulated transfers</h2><span id="transfer-count">0 transfers</span></div><div id="transaction-list" class="empty">Your simulated transfers will appear here.</div></div>
           </div>
           <section class="card">
             <h2>Send a transfer</h2>
-            <p class="sub">Anyone can simulate a transfer here. No money is moved.</p>
+            <p class="sub">Find another Google-verified demo user. No money is moved.</p>
             <form id="transfer-form" novalidate>
-              <div class="field"><label for="recipient">Recipient account email</label><input id="recipient" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" required></div>
+              <div class="field">
+                <label for="recipient-search">Search demo accounts</label>
+                <input id="recipient-search" type="search" autocomplete="off" placeholder="Search by name or email" maxlength="80" aria-controls="account-results">
+                <div id="account-results" class="suggestions" role="listbox" aria-label="Matching demo accounts" hidden></div>
+                <div id="selected-recipient" class="selected-recipient" hidden>
+                  <div><strong id="selected-name"></strong><span id="selected-email"></span></div>
+                  <button id="clear-recipient" class="button secondary" type="button">Change</button>
+                </div>
+                <div class="hint">Only accounts that have signed in to this running demo can be found.</div>
+              </div>
               <div class="field"><label for="amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div><div class="hint">No real balance or funds are used.</div></div>
               <button class="button" type="submit">Simulate transfer</button>
               <div id="transfer-status" class="status" role="status" aria-live="polite"></div>
@@ -34,55 +116,239 @@
         </div>
       </section>
     </main>
-    <footer>Gabeee Bank demo · No sign-in · Simulated transfers only · Not a financial service</footer>
+    <footer>Gabeee Bank demo · Google sign-in · Simulated transfers only · Not a financial service</footer>
   </div>
+  <script src="./api-config.js"></script>
   <script>
     (() => {
+      const signInPanel = document.getElementById('sign-in-panel');
+      const bankPanel = document.getElementById('bank-panel');
+      const signInStatus = document.getElementById('signin-status');
+      const userEmail = document.getElementById('user-email');
+      const userAccount = document.getElementById('user-account');
+      const signOutButton = document.getElementById('sign-out');
       const transferForm = document.getElementById('transfer-form');
-      const recipientInput = document.getElementById('recipient');
+      const searchInput = document.getElementById('recipient-search');
+      const accountResults = document.getElementById('account-results');
+      const selectedRecipient = document.getElementById('selected-recipient');
+      const selectedName = document.getElementById('selected-name');
+      const selectedEmail = document.getElementById('selected-email');
+      const clearRecipientButton = document.getElementById('clear-recipient');
       const amountInput = document.getElementById('amount-input');
       const transferStatus = document.getElementById('transfer-status');
       const transactionList = document.getElementById('transaction-list');
       const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
+      const apiBaseUrl = (window.GABEEE_API_BASE_URL || '').replace(/\/+$/, '');
+      let googleCredential = '';
+      let recipientAccount = null;
+      let searchTimeout;
+      let searchController;
 
       async function request(url, options = {}) {
-        const response = await fetch(url, {credentials:'same-origin', ...options, headers:{'Content-Type':'application/json', ...(options.headers || {})}});
+        const headers = {...(options.headers || {})};
+        if (options.body) headers['Content-Type'] = 'application/json';
+        if (googleCredential) headers.Authorization = `Bearer ${googleCredential}`;
+        const response = await fetch(`${apiBaseUrl}${url}`, {credentials:'omit', ...options, headers});
         const body = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(body.error || 'Request failed. Please try again.');
+        if (!response.ok) {
+          const error = new Error(body.error || 'Request failed. Please try again.');
+          error.status = response.status;
+          throw error;
+        }
         return body;
       }
+
+      function showSignedOut(message = '') {
+        googleCredential = '';
+        bankPanel.hidden = true;
+        signInPanel.hidden = false;
+        signInStatus.textContent = message;
+      }
+
+      function showSignedIn(user) {
+        signInPanel.hidden = true;
+        bankPanel.hidden = false;
+        userEmail.textContent = user.email;
+        userAccount.textContent = user.name;
+      }
+
+      function clearAccountResults(message = '') {
+        accountResults.replaceChildren();
+        accountResults.hidden = !message;
+        if (message) {
+          const status = document.createElement('div');
+          status.className = 'search-status';
+          status.textContent = message;
+          accountResults.append(status);
+        }
+      }
+
+      function renderAccounts(accounts) {
+        accountResults.replaceChildren();
+        accountResults.hidden = false;
+        if (!accounts.length) {
+          clearAccountResults('No matching signed-in demo accounts.');
+          return;
+        }
+        for (const account of accounts) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'suggestion';
+          button.setAttribute('role', 'option');
+          const name = document.createElement('strong');
+          name.textContent = account.name;
+          const email = document.createElement('span');
+          email.textContent = account.email;
+          button.append(name, email);
+          button.addEventListener('click', () => {
+            recipientAccount = account;
+            selectedName.textContent = account.name;
+            selectedEmail.textContent = account.email;
+            selectedRecipient.hidden = false;
+            searchInput.value = '';
+            searchInput.hidden = true;
+            accountResults.hidden = true;
+            amountInput.focus();
+          });
+          accountResults.append(button);
+        }
+      }
+
+      async function searchAccounts() {
+        const query = searchInput.value.trim();
+        if (searchController) searchController.abort();
+        if (query.length < 2) {
+          clearAccountResults(query ? 'Enter at least 2 characters to search.' : '');
+          return;
+        }
+        searchController = new AbortController();
+        clearAccountResults('Searching…');
+        try {
+          const result = await request(`/api/accounts?q=${encodeURIComponent(query)}`, {signal:searchController.signal});
+          renderAccounts(result.accounts);
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+          if (error.status === 401) showSignedOut(error.message);
+          clearAccountResults(error.message);
+        }
+      }
+
+      function loadGoogleButton(clientId) {
+        if (!clientId) {
+          signInStatus.textContent = 'Google sign-in is not configured. Set GOOGLE_CLIENT_ID and restart the server.';
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: async ({credential}) => {
+              signInStatus.textContent = '';
+              try {
+                const result = await request('/api/auth/google', {method:'POST', body:JSON.stringify({credential})});
+                googleCredential = credential;
+                showSignedIn(result.user);
+              } catch (error) {
+                signInStatus.textContent = error.message;
+              }
+            }
+          });
+          window.google.accounts.id.renderButton(document.getElementById('google-button'), {theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});
+        };
+        script.onerror = () => { signInStatus.textContent = 'Google sign-in could not be loaded. Check your connection and try again.'; };
+        document.head.append(script);
+      }
+
+      searchInput.addEventListener('input', () => {
+        recipientAccount = null;
+        selectedRecipient.hidden = true;
+        clearTimeout(searchTimeout);
+        clearAccountResults();
+        searchTimeout = setTimeout(searchAccounts, 250);
+      });
+
+      clearRecipientButton.addEventListener('click', () => {
+        recipientAccount = null;
+        selectedRecipient.hidden = true;
+        searchInput.hidden = false;
+        searchInput.focus();
+      });
+
+      signOutButton.addEventListener('click', async () => {
+        googleCredential = '';
+        transferForm.reset();
+        transactionList.className = 'empty';
+        transactionList.textContent = 'Your simulated transfers will appear here.';
+        document.getElementById('transfer-count').textContent = '0 transfers';
+        recipientAccount = null;
+        selectedRecipient.hidden = true;
+        searchInput.hidden = false;
+        clearAccountResults();
+        showSignedOut();
+      });
 
       transferForm.addEventListener('submit', async event => {
         event.preventDefault();
         transferStatus.className = 'status';
         transferStatus.textContent = '';
-        const recipient = recipientInput.value.trim();
         const amount = Number(amountInput.value);
-        if (!recipientInput.validity.valid || !recipient || recipient.length > 254) {
-          transferStatus.classList.add('error'); transferStatus.textContent = 'Enter a valid recipient email address.'; return;
+        if (!recipientAccount) {
+          transferStatus.classList.add('error');
+          transferStatus.textContent = 'Search for and select a recipient account.';
+          return;
         }
         if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
-          transferStatus.classList.add('error'); transferStatus.textContent = 'Enter a positive amount within the supported numeric range.'; return;
+          transferStatus.classList.add('error');
+          transferStatus.textContent = 'Enter a positive amount within the supported numeric range.';
+          return;
         }
         const cents = Math.round(amount * 100);
         try {
-          await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipient,amountCents:cents})});
-          if (transactionList.classList.contains('empty')) { transactionList.className = ''; transactionList.replaceChildren(); }
-          const row = document.createElement('div'); row.className = 'row';
+          const result = await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipientId:recipientAccount.id,amountCents:cents})});
+          if (transactionList.classList.contains('empty')) {
+            transactionList.className = '';
+            transactionList.replaceChildren();
+          }
+          const row = document.createElement('div');
+          row.className = 'row';
           const details = document.createElement('div');
-          const who = document.createElement('div'); who.className = 'who'; who.textContent = recipient;
-          const when = document.createElement('div'); when.className = 'when'; when.textContent = `Simulated · ${new Date().toLocaleString()}`;
-          const sent = document.createElement('div'); sent.className = 'sent'; sent.textContent = `−${money(cents)}`;
-          details.append(who,when); row.append(details,sent); transactionList.prepend(row);
+          const who = document.createElement('div');
+          who.className = 'who';
+          who.textContent = `${result.recipient.name} · ${result.recipient.email}`;
+          const when = document.createElement('div');
+          when.className = 'when';
+          when.textContent = `Simulated · ${new Date().toLocaleString()}`;
+          const sent = document.createElement('div');
+          sent.className = 'sent';
+          sent.textContent = `−${money(cents)}`;
+          details.append(who,when);
+          row.append(details,sent);
+          transactionList.prepend(row);
           const count = transactionList.querySelectorAll('.row').length;
           document.getElementById('transfer-count').textContent = `${count} ${count === 1 ? 'transfer' : 'transfers'}`;
-          transferStatus.classList.add('success'); transferStatus.textContent = `Simulated ${money(cents)} to ${recipient}. No money was sent.`;
-          transferForm.reset();
+          transferStatus.classList.add('success');
+          transferStatus.textContent = `Simulated ${money(cents)} to ${result.recipient.email}. No money was sent.`;
+          amountInput.value = '';
         } catch (error) {
-          transferStatus.classList.add('error'); transferStatus.textContent = error.message;
+          if (error.status === 401) showSignedOut(error.message);
+          transferStatus.classList.add('error');
+          transferStatus.textContent = error.message;
         }
       });
 
+      async function initialize() {
+        try {
+          const config = await request('/api/config');
+          loadGoogleButton(config.googleClientId);
+        } catch (error) {
+          signInStatus.textContent = error.message;
+        }
+      }
+
+      initialize();
     })();
   </script>
 </body>

@@ -2,11 +2,12 @@
   "name": "gabeee-bank-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "Unauthenticated simulated bank transfer demo",
+  "description": "Google sign-in and simulated bank transfer demo",
   "main": "server.js",
   "scripts": {"start": "node server.js"},
   "engines": {"node": ">=20"},
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "google-auth-library": "^9.15.1"
   }
 }
