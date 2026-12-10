@@ -224,6 +224,28 @@ function demoWithdrawal(req, res) {
 app.post('/api/demo-withdrawals', requireSignIn, demoWithdrawal);
 app.post('/api/withdraw', requireSignIn, demoWithdrawal);
 
+app.post('/api/demo-deposits', requireSignIn, (req, res) => {
+  if (req.currentAccount.username !== 'gabe' && req.currentAccount.username !== 'gabeee') {
+    return res.status(403).json({ error: 'Only the seeded Gabeee demo accounts can add virtual funds.' });
+  }
+
+  const { amountCents } = req.body || {};
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
+    return res.status(400).json({ error: 'Enter a positive amount within the supported numeric range.' });
+  }
+  if (!Number.isSafeInteger(req.currentAccount.balanceCents + amountCents)) {
+    return res.status(400).json({ error: 'The account balance would exceed the supported numeric range.' });
+  }
+
+  req.currentAccount.balanceCents += amountCents;
+  res.json({
+    simulated: true,
+    balanceCents: req.currentAccount.balanceCents,
+    depositedCents: amountCents,
+    message: 'No real money was added.'
+  });
+});
+
 async function startServer() {
   dummyPasswordRecord = await createPasswordRecord(randomBytes(32).toString('hex'));
   if (gabeeePassword) {

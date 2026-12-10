@@ -48,6 +48,10 @@
     .withdrawal form{display:flex;gap:10px;align-items:flex-end}
     .withdrawal .field{flex:1;margin:0}
     .withdrawal-status{margin-top:10px}
+    .deposit{margin-top:20px}
+    .deposit form{display:flex;gap:10px;align-items:flex-end}
+    .deposit .field{flex:1;margin:0}
+    .deposit-status{margin-top:10px}
     label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#33445a}
     .field{margin-bottom:16px}
     input{width:100%;border:1px solid #d7e0e9;border-radius:10px;padding:12px 13px;font:inherit;color:#142235;outline:none;background:white}
@@ -123,6 +127,15 @@
               </form>
               <div id="withdraw-status" class="status withdrawal-status" role="status" aria-live="polite"></div>
             </div>
+            <div id="deposit-card" class="card deposit" hidden>
+              <h2>Add demo funds</h2>
+              <p class="sub">Add virtual funds to this seeded Gabeee account. No real money is used.</p>
+              <form id="deposit-form" novalidate>
+                <div class="field"><label for="deposit-amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="deposit-amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div></div>
+                <button class="button" type="submit">Add money</button>
+              </form>
+              <div id="deposit-status" class="status deposit-status" role="status" aria-live="polite"></div>
+            </div>
             <div class="card history"><div class="history-title"><h2>Recent simulated transfers</h2><span id="transfer-count">0 transfers</span></div><div id="transaction-list" class="empty">Your simulated transfers will appear here.</div></div>
           </div>
           <section class="card">
@@ -177,6 +190,10 @@
       const withdrawForm = document.getElementById('withdraw-form');
       const withdrawAmountInput = document.getElementById('withdraw-amount-input');
       const withdrawStatus = document.getElementById('withdraw-status');
+      const depositCard = document.getElementById('deposit-card');
+      const depositForm = document.getElementById('deposit-form');
+      const depositAmountInput = document.getElementById('deposit-amount-input');
+      const depositStatus = document.getElementById('deposit-status');
       const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
       const apiBaseUrl = (window.GABEEE_API_BASE_URL || '').replace(/\/+$/, '');
       let sessionToken = sessionStorage.getItem('gabeee_session') || '';
@@ -212,6 +229,7 @@
         userName.textContent = `@${user.username}`;
         userAccount.textContent = `@${user.username}`;
         balanceAmount.textContent = money(user.balanceCents);
+        depositCard.hidden = user.username !== 'gabe' && user.username !== 'gabeee';
       }
 
       function clearAccountResults(message = '') {
@@ -428,6 +446,33 @@
           if (error.status === 401) showSignedOut(error.message);
           withdrawStatus.classList.add('error');
           withdrawStatus.textContent = error.message;
+        }
+      });
+
+      depositForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        depositStatus.className = 'status deposit-status';
+        depositStatus.textContent = '';
+        const amount = Number(depositAmountInput.value);
+        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+          depositStatus.classList.add('error');
+          depositStatus.textContent = 'Enter a positive amount within the supported numeric range.';
+          return;
+        }
+        const cents = Math.round(amount * 100);
+        try {
+          const result = await request('/api/demo-deposits', {
+            method:'POST',
+            body:JSON.stringify({amountCents:cents})
+          });
+          balanceAmount.textContent = money(result.balanceCents);
+          depositStatus.classList.add('success');
+          depositStatus.textContent = `Added ${money(cents)} to the demo account. No real money was moved.`;
+          depositAmountInput.value = '';
+        } catch (error) {
+          if (error.status === 401) showSignedOut(error.message);
+          depositStatus.classList.add('error');
+          depositStatus.textContent = error.message;
         }
       });
 
