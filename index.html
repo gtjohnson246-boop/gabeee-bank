@@ -44,6 +44,10 @@
     .amount{font-size:34px;font-weight:760;letter-spacing:-.05em;margin-top:8px}
     .balance-title,.account{z-index:1}
     .account{font-size:13px;color:#d0dfdd;overflow-wrap:anywhere}
+    .withdrawal{margin-top:20px}
+    .withdrawal form{display:flex;gap:10px;align-items:flex-end}
+    .withdrawal .field{flex:1;margin:0}
+    .withdrawal-status{margin-top:10px}
     label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#33445a}
     .field{margin-bottom:16px}
     input{width:100%;border:1px solid #d7e0e9;border-radius:10px;padding:12px 13px;font:inherit;color:#142235;outline:none;background:white}
@@ -99,7 +103,7 @@
           <div class="field"><label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><div class="hint">Use at least 8 characters.</div></div>
           <button class="button" type="submit">Create account</button>
         </form>
-        <div id="seeded-account-note" class="hint" hidden>A seeded @gabeee demo account is available.</div>
+        <div id="seeded-account-note" class="hint" hidden>A seeded @gabe and @gabeee demo account is available.</div>
         <div id="signin-status" class="signin-error" role="status" aria-live="polite"></div>
       </section>
       <section id="bank-panel" hidden>
@@ -110,6 +114,15 @@
         <div class="layout">
           <div>
             <div class="card balance"><div class="balance-title"><small>Demo account balance</small><div id="balance-amount" class="amount">$0.00</div></div><div id="user-account" class="account"></div></div>
+            <div class="card withdrawal">
+              <h2>Withdraw demo funds</h2>
+              <p class="sub">Remove virtual funds from this account. This does not move real money.</p>
+              <form id="withdraw-form" novalidate>
+                <div class="field"><label for="withdraw-amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="withdraw-amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div></div>
+                <button class="button" type="submit">Withdraw</button>
+              </form>
+              <div id="withdraw-status" class="status withdrawal-status" role="status" aria-live="polite"></div>
+            </div>
             <div class="card history"><div class="history-title"><h2>Recent simulated transfers</h2><span id="transfer-count">0 transfers</span></div><div id="transaction-list" class="empty">Your simulated transfers will appear here.</div></div>
           </div>
           <section class="card">
@@ -161,6 +174,9 @@
       const amountInput = document.getElementById('amount-input');
       const transferStatus = document.getElementById('transfer-status');
       const transactionList = document.getElementById('transaction-list');
+      const withdrawForm = document.getElementById('withdraw-form');
+      const withdrawAmountInput = document.getElementById('withdraw-amount-input');
+      const withdrawStatus = document.getElementById('withdraw-status');
       const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
       const apiBaseUrl = (window.GABEEE_API_BASE_URL || '').replace(/\/+$/, '');
       let sessionToken = sessionStorage.getItem('gabeee_session') || '';
@@ -325,6 +341,9 @@
           errorMessage = error.message;
         }
         transferForm.reset();
+        withdrawForm.reset();
+        withdrawStatus.className = 'status withdrawal-status';
+        withdrawStatus.textContent = '';
         transactionList.className = 'empty';
         transactionList.textContent = 'Your simulated transfers will appear here.';
         document.getElementById('transfer-count').textContent = '0 transfers';
@@ -382,6 +401,33 @@
           if (error.status === 401) showSignedOut(error.message);
           transferStatus.classList.add('error');
           transferStatus.textContent = error.message;
+        }
+      });
+
+      withdrawForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        withdrawStatus.className = 'status withdrawal-status';
+        withdrawStatus.textContent = '';
+        const amount = Number(withdrawAmountInput.value);
+        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+          withdrawStatus.classList.add('error');
+          withdrawStatus.textContent = 'Enter a positive amount within the supported numeric range.';
+          return;
+        }
+        const cents = Math.round(amount * 100);
+        try {
+          const result = await request('/api/demo-withdrawals', {
+            method:'POST',
+            body:JSON.stringify({amountCents:cents})
+          });
+          balanceAmount.textContent = money(result.balanceCents);
+          withdrawStatus.classList.add('success');
+          withdrawStatus.textContent = `Withdrew ${money(cents)} from the demo account. No real money was moved.`;
+          withdrawAmountInput.value = '';
+        } catch (error) {
+          if (error.status === 401) showSignedOut(error.message);
+          withdrawStatus.classList.add('error');
+          withdrawStatus.textContent = error.message;
         }
       });
 

@@ -100,7 +100,7 @@ app.post('/api/auth/register', async (req, res) => {
   }
 
   const normalizedUsername = normalizeUsername(username);
-  if (normalizedUsername === 'gabeee') {
+  if (normalizedUsername === 'gabe' || normalizedUsername === 'gabeee') {
     return res.status(409).json({ error: 'That username is reserved for the seeded demo account.' });
   }
   if (accounts.has(normalizedUsername) || pendingUsernames.has(normalizedUsername)) {
@@ -203,6 +203,27 @@ app.post('/api/demo-transfers', requireSignIn, (req, res) => {
   });
 });
 
+function demoWithdrawal(req, res) {
+  const { amountCents } = req.body || {};
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
+    return res.status(400).json({ error: 'Enter a positive amount within the supported numeric range.' });
+  }
+  if (req.currentAccount.balanceCents < amountCents) {
+    return res.status(409).json({ error: 'Your demo balance is too low for this withdrawal.' });
+  }
+
+  req.currentAccount.balanceCents -= amountCents;
+  res.json({
+    simulated: true,
+    balanceCents: req.currentAccount.balanceCents,
+    withdrawnCents: amountCents,
+    message: 'No real money was withdrawn.'
+  });
+}
+
+app.post('/api/demo-withdrawals', requireSignIn, demoWithdrawal);
+app.post('/api/withdraw', requireSignIn, demoWithdrawal);
+
 async function startServer() {
   dummyPasswordRecord = await createPasswordRecord(randomBytes(32).toString('hex'));
   if (gabeeePassword) {
@@ -210,12 +231,14 @@ async function startServer() {
       throw new Error('GABEEE_PASSWORD must be between 4 and 128 characters.');
     }
     const passwordRecord = await createPasswordRecord(gabeeePassword);
-    accounts.set('gabeee', {
-      username: 'gabeee',
-      passwordSalt: passwordRecord.salt,
-      passwordHash: passwordRecord.hash,
-      balanceCents: gabeeeBalanceCents
-    });
+    for (const username of ['gabe', 'gabeee']) {
+      accounts.set(username, {
+        username,
+        passwordSalt: passwordRecord.salt,
+        passwordHash: passwordRecord.hash,
+        balanceCents: gabeeeBalanceCents
+      });
+    }
   }
   app.listen(port, () => console.log(`Gabeee Bank demo listening on port ${port}`));
 }
