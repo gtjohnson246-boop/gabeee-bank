@@ -4,161 +4,167 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c2c">
-  <title>Gabeee Bank — Transfer demo</title>
+  <title>Gabeee Bank — Sign in</title>
   <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142235;background:#f4f7fb;font-synthesis:none;text-rendering:optimizeLegibility}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh}.shell{max-width:1120px;margin:auto;padding:28px 24px 48px}
-    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:-.03em}.logo{width:42px;height:42px;border-radius:13px;background:#1a705c;color:white;display:grid;place-items:center;font-size:20px}.tag{border:1px solid #d5e0eb;border-radius:999px;padding:8px 12px;color:#516276;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-    .notice{background:#fff7e6;border:1px solid #f1d89b;color:#755517;border-radius:12px;padding:13px 16px;font-size:13px;line-height:1.55;margin-bottom:22px}.notice strong{color:#5d410b}
-    .welcome{margin-bottom:22px}.welcome p{color:#69788b;margin:5px 0 0}.welcome h1{margin:0;font-size:28px;letter-spacing:-.04em}
-    .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}.card{background:white;border:1px solid #e3eaf1;border-radius:18px;padding:24px;box-shadow:0 8px 25px rgba(28,53,81,.045)}
-    .balance{background:linear-gradient(130deg,#142c3f,#1a705c);color:white;min-height:196px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}.balance:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}.balance small{color:#c4d9d4;font-weight:600}.amount{font-size:38px;font-weight:760;letter-spacing:-.05em;margin-top:8px}.account{font-size:13px;color:#d0dfdd;overflow-wrap:anywhere;z-index:1}.balance-title{z-index:1}
-    h2{font-size:18px;margin:0 0 6px;letter-spacing:-.025em}.sub{color:#718096;font-size:13px;margin:0 0 20px;line-height:1.5}.field{margin:0 0 16px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#33445a}.field input{width:100%;border:1px solid #d7e0e9;border-radius:10px;padding:12px 13px;font:inherit;color:#142235;outline:none;background:white}.field input:focus{border-color:#26866c;box-shadow:0 0 0 3px #26866c20}.field input:disabled{background:#f0f3f6;color:#788696}.amount-wrap{position:relative}.amount-wrap span{position:absolute;left:13px;top:12px;color:#586b7d}.amount-wrap input{padding-left:29px}.hint{font-size:11px;color:#8492a2;margin-top:6px}.button{border:0;border-radius:10px;padding:13px 16px;background:#176d58;color:#fff;font:inherit;font-weight:700;width:100%;cursor:pointer;transition:background .15s,transform .15s}.button:hover{background:#105743;transform:translateY(-1px)}.button:disabled{background:#9ca9b4;cursor:not-allowed;transform:none}.button:focus-visible{outline:3px solid #73c9ad;outline-offset:2px}.status{min-height:20px;margin-top:12px;font-size:13px;line-height:1.45}.status.error{color:#b42318}.status.success{color:#176d58}
-    .transactions{margin-top:20px}.transaction-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.transaction-head h2{margin:0}.transaction-head span{font-size:12px;color:#8090a1}.empty{padding:21px 12px;text-align:center;color:#8391a0;font-size:13px;border:1px dashed #dce5ed;border-radius:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid #edf1f5}.row:first-child{border-top:0}.who{font-size:13px;font-weight:650;overflow-wrap:anywhere}.when{font-size:11px;color:#8996a5;margin-top:4px}.sent{font-size:14px;font-weight:700;color:#b34848;white-space:nowrap}footer{margin-top:22px;color:#8895a4;font-size:11px;text-align:center}.account-bar{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:13px;color:#617185}.account-bar strong{color:#283b50;overflow-wrap:anywhere}.text-button{border:0;background:transparent;color:#176d58;font:inherit;font-weight:700;cursor:pointer;padding:5px}
-    .gate{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#142235eF}.gate[hidden]{display:none}.gate-card{width:min(100%,430px);background:white;border-radius:18px;padding:28px;box-shadow:0 20px 70px #0005}.gate-card h1{margin:0 0 8px;font-size:25px;letter-spacing:-.04em}.gate-card p{color:#68788b;font-size:13px;line-height:1.55;margin:0 0 20px}.gate-warning{padding:11px 12px;background:#fff7e6;color:#755517;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:18px}
-    @media(max-width:760px){.shell{padding:20px 16px 34px}.grid{grid-template-columns:1fr}.welcome h1{font-size:25px}.card{padding:20px}.balance{min-height:175px}}
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142235;background:#f4f7fb;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh}.shell{max-width:1040px;margin:auto;padding:28px 24px 48px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:-.03em}.logo{width:42px;height:42px;border-radius:13px;background:#1a705c;color:white;display:grid;place-items:center;font-size:20px}.tag{border:1px solid #d5e0eb;border-radius:999px;padding:8px 12px;color:#516276;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.notice{background:#fff7e6;border:1px solid #f1d89b;color:#755517;border-radius:12px;padding:13px 16px;font-size:13px;line-height:1.55;margin-bottom:22px}.layout{display:grid;grid-template-columns:1fr .85fr;gap:20px}.card{background:white;border:1px solid #e3eaf1;border-radius:18px;padding:25px;box-shadow:0 8px 25px rgba(28,53,81,.045)}h1{font-size:30px;letter-spacing:-.04em;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px;letter-spacing:-.025em}.sub{color:#718096;font-size:14px;line-height:1.6;margin:0 0 21px}.button{border:0;border-radius:10px;padding:12px 15px;background:#176d58;color:#fff;font:inherit;font-weight:700;cursor:pointer}.button:hover{background:#105743}.button:disabled{background:#9ca9b4;cursor:not-allowed}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;color:#617185;font-size:13px}.toolbar strong{color:#283b50;overflow-wrap:anywhere}.balance{background:linear-gradient(130deg,#142c3f,#1a705c);color:white;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}.balance:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}.balance small{color:#c4d9d4;font-weight:600}.amount{font-size:34px;font-weight:760;letter-spacing:-.05em;margin-top:8px}.balance-title,.account{z-index:1}.account{font-size:13px;color:#d0dfdd;overflow-wrap:anywhere}label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:#33445a}.field{margin-bottom:16px}input{width:100%;border:1px solid #d7e0e9;border-radius:10px;padding:12px 13px;font:inherit;color:#142235;outline:none;background:white}input:focus{border-color:#26866c;box-shadow:0 0 0 3px #26866c20}input:disabled{background:#f0f3f6;color:#788696}.amount-wrap{position:relative}.amount-wrap span{position:absolute;left:13px;top:12px;color:#586b7d}.amount-wrap input{padding-left:29px}.hint{font-size:11px;color:#8492a2;margin-top:6px}.status{min-height:20px;margin-top:12px;font-size:13px;line-height:1.45}.error{color:#b42318}.success{color:#176d58}.history{margin-top:20px}.history-title{display:flex;justify-content:space-between;margin-bottom:12px}.history-title span{font-size:12px;color:#8090a1}.empty{padding:20px 12px;text-align:center;color:#8391a0;font-size:13px;border:1px dashed #dce5ed;border-radius:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #edf1f5}.who{font-size:13px;font-weight:650;overflow-wrap:anywhere}.when{font-size:11px;color:#8996a5;margin-top:4px}.sent{font-size:14px;font-weight:700;color:#b34848;white-space:nowrap}.signed-in[hidden],.sign-in[hidden]{display:none}footer{margin-top:22px;color:#8895a4;font-size:11px;text-align:center}.signin-panel{max-width:500px;margin:48px auto;text-align:center}.signin-panel h1{font-size:28px}.signin-panel .sub{margin-bottom:18px}.google-holder{display:flex;justify-content:center;min-height:44px}.signin-error{margin-top:14px;color:#b42318;font-size:13px;min-height:20px}@media(max-width:760px){.shell{padding:20px 16px 34px}.layout{grid-template-columns:1fr}.card{padding:20px}.signin-panel{margin:28px auto}.toolbar{align-items:flex-start}}
   </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div class="shell">
-    <header><div class="brand"><div class="logo" aria-hidden="true">G</div>Gabeee Bank</div><span class="tag">Interactive demo</span></header>
-    <div class="notice" role="note"><strong>Demo only — no real money moves.</strong> Sign-in and transfers are simulations in this browser. This page does not authenticate users or connect to a bank.</div>
+    <header><div class="brand"><div class="logo" aria-hidden="true">G</div>Gabeee Bank</div><span class="tag">Demo</span></header>
+    <div class="notice"><strong>Demo only — no real money moves.</strong> Google verifies your identity for sign-in. Transfers shown here are simulations only; this app is not a bank or payment service.</div>
     <main>
-      <div class="account-bar"><span>Demo account:</span><strong id="signed-in-email"></strong><button class="text-button" id="sign-out" type="button">Sign out</button></div>
-      <div class="welcome"><h1>Good afternoon</h1><p>Review your demo account and try a simulated transfer.</p></div>
-      <div class="grid">
-        <section>
-          <div class="card balance" aria-label="Demo account balance">
-            <div class="balance-title"><small id="balance-label">Available demo balance</small><div class="amount" id="balance">$0.00</div></div>
-            <div class="account">Account owner<br><strong id="account-owner"></strong></div>
+      <section id="sign-in" class="card signin-panel">
+        <h1>Sign in securely</h1>
+        <p class="sub">Continue with Google. Your password is entered only on Google’s sign-in page and is never collected by this app.</p>
+        <div id="google-button" class="google-holder"></div>
+        <div id="sign-in-status" class="signin-error" role="status" aria-live="polite"></div>
+        <p class="hint">Sign-in is remembered in a secure server session. Use HTTPS when deploying publicly.</p>
+      </section>
+      <section id="signed-in" class="signed-in" hidden>
+        <div class="toolbar"><div>Signed in as <strong id="account-email"></strong></div><button id="sign-out" class="button" type="button">Sign out</button></div>
+        <div class="layout">
+          <div>
+            <div class="card balance"><div class="balance-title"><small>Demo transfer allowance</small><div class="amount" id="balance">$0.00</div></div><div class="account">Signed-in account<br><strong id="balance-owner"></strong></div></div>
+            <div class="card history"><div class="history-title"><h2>Recent simulated transfers</h2><span id="transfer-count">0 transfers</span></div><div id="transaction-list" class="empty">Your simulated transfers will appear here.</div></div>
           </div>
-          <div class="card transactions">
-            <div class="transaction-head"><h2>Recent transfers</h2><span id="transfer-count">0 transfers</span></div>
-            <div id="transaction-list" class="empty">Your simulated transfers will appear here.</div>
-          </div>
-        </section>
-        <section class="card">
-          <h2>Send a transfer</h2>
-          <p class="sub" id="transfer-description">Select a recipient email and amount to simulate a transfer.</p>
-          <form id="transfer-form" novalidate>
-            <div class="field"><label for="recipient">Recipient account email</label><input id="recipient" name="recipient" type="email" autocomplete="email" placeholder="name@example.com" required maxlength="254"><div class="hint">Use an email address for this demo.</div></div>
-            <div class="field"><label for="amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="amount-input" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div><div class="hint" id="amount-hint">Demo accounts other than the designated profile have a $0 transfer allowance.</div></div>
-            <button class="button" id="transfer-button" type="submit">Simulate transfer</button>
-            <div id="status" class="status" role="status" aria-live="polite"></div>
-          </form>
-        </section>
-      </div>
+          <section class="card">
+            <h2>Send a transfer</h2>
+            <p class="sub" id="transfer-description">Select a recipient and amount.</p>
+            <form id="transfer-form" novalidate>
+              <div class="field"><label for="recipient">Recipient account email</label><input id="recipient" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" required></div>
+              <div class="field"><label for="amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div><div id="amount-hint" class="hint"></div></div>
+              <button id="transfer-button" class="button" type="submit">Simulate transfer</button>
+              <div id="transfer-status" class="status" role="status" aria-live="polite"></div>
+            </form>
+          </section>
+        </div>
+      </section>
     </main>
-    <footer>Gabeee Bank demo · Sample data only · Not a financial service</footer>
-  </div>
-  <div class="gate" id="sign-in-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-    <form class="gate-card" id="sign-in-form" novalidate>
-      <h1 id="gate-title">Sign in to the demo</h1>
-      <p>Enter an email to select a simulated profile. The demo remembers the email on this device.</p>
-      <div class="gate-warning"><strong>This is not secure authentication.</strong> Anyone can enter any email, including the designated profile. Do not use this page for real accounts or money.</div>
-      <div class="field"><label for="sign-in-email">Email address</label><input id="sign-in-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
-      <button class="button" type="submit">Continue to demo</button>
-      <div id="sign-in-status" class="status error" role="status" aria-live="polite"></div>
-    </form>
+    <footer>Gabeee Bank demo · Google sign-in · Simulated transfers only · Not a financial service</footer>
   </div>
   <script>
     (() => {
-      const ownerEmail = '2033gjohnson@johnstonschools.org';
-      const storageKey = 'gabeee-bank-demo-email';
-      const gate = document.getElementById('sign-in-gate');
-      const signInForm = document.getElementById('sign-in-form');
-      const signInEmail = document.getElementById('sign-in-email');
-      const form = document.getElementById('transfer-form');
-      const amountInput = document.getElementById('amount-input');
+      const signIn = document.getElementById('sign-in');
+      const signedIn = document.getElementById('signed-in');
+      const signInStatus = document.getElementById('sign-in-status');
+      const transferForm = document.getElementById('transfer-form');
       const recipientInput = document.getElementById('recipient');
-      const status = document.getElementById('status');
-      const list = document.getElementById('transaction-list');
-      let signedInEmail = '';
-      let isDesignatedProfile = false;
-      const formatMoney = cents => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'}).format(cents / 100);
+      const amountInput = document.getElementById('amount-input');
+      const transferStatus = document.getElementById('transfer-status');
+      const transactionList = document.getElementById('transaction-list');
+      const ownerEmail = '2033gjohnson@johnstonschools.org';
+      const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
 
-      function showProfile(email) {
-        signedInEmail = email.trim().toLowerCase();
-        isDesignatedProfile = signedInEmail === ownerEmail;
-        document.getElementById('signed-in-email').textContent = signedInEmail;
-        document.getElementById('account-owner').textContent = signedInEmail;
-        document.getElementById('balance-label').textContent = isDesignatedProfile ? 'Demo transfer allowance' : 'Available demo balance';
-        document.getElementById('balance').textContent = isDesignatedProfile ? 'No demo limit' : '$0.00';
-        document.getElementById('transfer-description').textContent = isDesignatedProfile
-          ? 'This designated demo profile can simulate any positive amount. No money is transferred.'
-          : 'This demo profile has a $0 allowance. Transfers are disabled.';
-        document.getElementById('amount-hint').textContent = isDesignatedProfile
-          ? 'Any positive amount within the browser’s safe numeric range. Simulation only.'
-          : 'Demo accounts other than the designated profile have a $0 transfer allowance.';
-        amountInput.disabled = !isDesignatedProfile;
-        recipientInput.disabled = !isDesignatedProfile;
-        document.getElementById('transfer-button').disabled = !isDesignatedProfile;
-        gate.hidden = true;
+      async function request(url, options = {}) {
+        const response = await fetch(url, {credentials:'same-origin', ...options, headers:{'Content-Type':'application/json', ...(options.headers || {})}});
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.error || 'Request failed. Please try again.');
+        return body;
       }
 
-      let rememberedEmail = '';
-      try { rememberedEmail = localStorage.getItem(storageKey) || ''; } catch (_) {}
-      if (rememberedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rememberedEmail)) {
-        signInEmail.value = rememberedEmail;
-        showProfile(rememberedEmail);
-      } else {
-        gate.hidden = false;
-        signInEmail.focus();
+      function showAccount(user) {
+        signIn.hidden = true;
+        signedIn.hidden = false;
+        document.getElementById('account-email').textContent = user.email;
+        document.getElementById('balance-owner').textContent = user.email;
+        const allowed = user.canSimulateTransfers;
+        document.getElementById('balance').textContent = allowed ? 'No demo limit' : '$0.00';
+        document.getElementById('transfer-description').textContent = allowed
+          ? 'This designated account can simulate any supported positive amount. No money is transferred.'
+          : 'This account has a $0 demo transfer allowance. Transfers are disabled.';
+        document.getElementById('amount-hint').textContent = allowed
+          ? 'No demo balance cap; positive amounts must fit the supported numeric range.'
+          : 'Only the designated account is permitted to simulate transfers.';
+        recipientInput.disabled = !allowed;
+        amountInput.disabled = !allowed;
+        document.getElementById('transfer-button').disabled = !allowed;
       }
 
-      signInForm.addEventListener('submit', event => {
-        event.preventDefault();
-        const email = signInEmail.value.trim().toLowerCase();
-        if (!signInEmail.validity.valid || email.length > 254) {
-          document.getElementById('sign-in-status').textContent = 'Enter a valid email address.';
-          signInEmail.focus();
-          return;
+      async function loadAccount() {
+        try {
+          const {user} = await request('/api/me');
+          showAccount(user);
+        } catch (_) {
+          signedIn.hidden = true;
+          signIn.hidden = false;
+          setupGoogleSignIn();
         }
-        try { localStorage.setItem(storageKey, email); } catch (_) {}
-        document.getElementById('sign-in-status').textContent = '';
-        showProfile(email);
+      }
+
+      async function setupGoogleSignIn() {
+        try {
+          const {clientId} = await request('/config');
+          if (!clientId) throw new Error('Google sign-in is not configured yet. Set GOOGLE_CLIENT_ID on the server.');
+          const waitForGoogle = () => {
+            if (!window.google?.accounts?.id) { window.setTimeout(waitForGoogle, 100); return; }
+            google.accounts.id.initialize({client_id:clientId, callback:handleGoogleCredential, auto_select:false});
+            google.accounts.id.renderButton(document.getElementById('google-button'), {theme:'outline',size:'large',shape:'rectangular',text:'signin_with',width:260});
+          };
+          waitForGoogle();
+        } catch (error) {
+          signInStatus.textContent = error.message;
+        }
+      }
+
+      async function handleGoogleCredential(response) {
+        signInStatus.textContent = '';
+        try {
+          const result = await request('/auth/google', {method:'POST',body:JSON.stringify({credential:response.credential})});
+          showAccount(result.user);
+        } catch (error) {
+          signInStatus.textContent = error.message;
+        }
+      }
+
+      document.getElementById('sign-out').addEventListener('click', async () => {
+        try { await request('/auth/logout', {method:'POST',body:'{}'}); } catch (_) {}
+        transactionList.replaceChildren();
+        transactionList.className = 'empty';
+        transactionList.textContent = 'Your simulated transfers will appear here.';
+        document.getElementById('transfer-count').textContent = '0 transfers';
+        transferForm.reset();
+        transferStatus.textContent = '';
+        signIn.hidden = false;
+        signedIn.hidden = true;
       });
 
-      document.getElementById('sign-out').addEventListener('click', () => {
-        try { localStorage.removeItem(storageKey); } catch (_) {}
-        signedInEmail = '';
-        gate.hidden = false;
-        signInEmail.value = '';
-        signInEmail.focus();
-      });
-
-      form.addEventListener('submit', event => {
+      transferForm.addEventListener('submit', async event => {
         event.preventDefault();
-        status.className = 'status';
-        status.textContent = '';
-        if (!isDesignatedProfile) {
-          status.classList.add('error'); status.textContent = 'This demo profile has a $0 transfer allowance.'; return;
-        }
+        transferStatus.className = 'status';
+        transferStatus.textContent = '';
         const recipient = recipientInput.value.trim();
         const amount = Number(amountInput.value);
         if (!recipientInput.validity.valid || !recipient || recipient.length > 254) {
-          status.classList.add('error'); status.textContent = 'Enter a valid recipient email address.'; recipientInput.focus(); return;
+          transferStatus.classList.add('error'); transferStatus.textContent = 'Enter a valid recipient email address.'; return;
         }
         if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
-          status.classList.add('error'); status.textContent = 'Enter a positive amount within the browser’s supported numeric range.'; amountInput.focus(); return;
+          transferStatus.classList.add('error'); transferStatus.textContent = 'Enter a positive amount within the supported numeric range.'; return;
         }
         if (recipient.toLowerCase() === ownerEmail) {
-          status.classList.add('error'); status.textContent = 'Choose a different recipient email.'; recipientInput.focus(); return;
+          transferStatus.classList.add('error'); transferStatus.textContent = 'Choose a different recipient.'; return;
         }
         const cents = Math.round(amount * 100);
-        const empty = list.classList.contains('empty');
-        if (empty) { list.className = ''; list.textContent = ''; }
-        const row = document.createElement('div'); row.className = 'row';
-        const details = document.createElement('div');
-        const who = document.createElement('div'); who.className = 'who'; who.textContent = recipient;
-        const when = document.createElement('div'); when.className = 'when'; when.textContent = `Simulated · ${new Date().toLocaleString()}`;
-        const sent = document.createElement('div'); sent.className = 'sent'; sent.textContent = `−${formatMoney(cents)}`;
-        details.append(who, when); row.append(details, sent); list.prepend(row);
-        const count = list.querySelectorAll('.row').length;
-        document.getElementById('transfer-count').textContent = `${count} ${count === 1 ? 'transfer' : 'transfers'}`;
-        status.classList.add('success'); status.textContent = `Simulated ${formatMoney(cents)} transfer to ${recipient}. No real money was sent.`;
-        form.reset();
+        try {
+          await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipient,amountCents:cents})});
+          if (transactionList.classList.contains('empty')) { transactionList.className = ''; transactionList.replaceChildren(); }
+          const row = document.createElement('div'); row.className = 'row';
+          const details = document.createElement('div');
+          const who = document.createElement('div'); who.className = 'who'; who.textContent = recipient;
+          const when = document.createElement('div'); when.className = 'when'; when.textContent = `Simulated · ${new Date().toLocaleString()}`;
+          const sent = document.createElement('div'); sent.className = 'sent'; sent.textContent = `−${money(cents)}`;
+          details.append(who,when); row.append(details,sent); transactionList.prepend(row);
+          const count = transactionList.querySelectorAll('.row').length;
+          document.getElementById('transfer-count').textContent = `${count} ${count === 1 ? 'transfer' : 'transfers'}`;
+          transferStatus.classList.add('success'); transferStatus.textContent = `Simulated ${money(cents)} to ${recipient}. No money was sent.`;
+          transferForm.reset();
+        } catch (error) {
+          transferStatus.classList.add('error'); transferStatus.textContent = error.message;
+        }
       });
+
+      loadAccount();
     })();
   </script>
 </body>
