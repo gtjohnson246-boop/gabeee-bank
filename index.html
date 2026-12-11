@@ -99,6 +99,10 @@
     .casino-actions .button:hover{background:#f0cb75}
     .casino-actions .button.secondary{background:#eef3f6;color:#33445a}
     .casino-result{margin-top:12px;text-align:center;font-size:13px;min-height:20px;color:#cfe0d8}
+    .slot-machine{border:1px solid #6b9b88;border-radius:18px;padding:20px;background:radial-gradient(circle at 50% 30%,#24604a,#163e30 70%)}
+    .slot-reels{display:flex;justify-content:center;gap:12px;margin:6px 0 20px}
+    .slot-reel{width:76px;height:76px;display:grid;place-items:center;border:3px solid #f6ead0;border-radius:12px;background:linear-gradient(145deg,#fff,#e9efe9);color:#18382d;font-size:36px;font-weight:800;box-shadow:0 6px 14px #071b1440}
+    .slot-machine .casino-result{min-height:42px}
     .empty{padding:20px 12px;text-align:center;color:#8391a0;font-size:13px;border:1px dashed #dce5ed;border-radius:12px}
     .row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #edf1f5}
     .who{font-size:13px;font-weight:650;overflow-wrap:anywhere}
@@ -145,7 +149,7 @@
               <h2>Withdraw demo funds</h2>
               <p class="sub">Remove virtual funds from this account. This does not move real money.</p>
               <form id="withdraw-form" novalidate>
-                <div class="field"><label for="withdraw-amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="withdraw-amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div></div>
+                <div class="field"><label for="withdraw-amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="withdraw-amount-input" type="text" inputmode="decimal" placeholder="0.00" required></div></div>
                 <button class="button" type="submit">Withdraw</button>
               </form>
               <div id="withdraw-status" class="status withdrawal-status" role="status" aria-live="polite"></div>
@@ -154,7 +158,7 @@
               <h2>Add demo funds</h2>
               <p class="sub">Add virtual funds to this seeded Gabeee account. No real money is used.</p>
               <form id="deposit-form" novalidate>
-                <div class="field"><label for="deposit-amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="deposit-amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div></div>
+                <div class="field"><label for="deposit-amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="deposit-amount-input" type="text" inputmode="decimal" placeholder="0.00" required></div></div>
                 <button class="button" type="submit">Add money</button>
               </form>
               <div id="deposit-status" class="status deposit-status" role="status" aria-live="polite"></div>
@@ -175,7 +179,7 @@
                 </div>
                 <div class="hint">Only accounts registered on this running demo can be found.</div>
               </div>
-              <div class="field"><label for="amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="amount-input" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div><div class="hint">No real balance or funds are used.</div></div>
+              <div class="field"><label for="amount-input">Amount</label><div class="amount-wrap"><span aria-hidden="true">$</span><input id="amount-input" type="text" inputmode="decimal" placeholder="0.00" required></div><div class="hint">No real balance or funds are used.</div></div>
               <button class="button" type="submit">Simulate transfer</button>
               <div id="transfer-status" class="status" role="status" aria-live="polite"></div>
             </form>
@@ -199,7 +203,7 @@
               <div class="bet-row">
                 <div class="field">
                   <label for="blackjack-bet">Bet</label>
-                  <div class="amount-wrap"><span aria-hidden="true">$</span><input id="blackjack-bet" type="number" inputmode="decimal" min="0.01" step="0.01" value="10.00" required></div>
+                  <div class="amount-wrap"><span aria-hidden="true">$</span><input id="blackjack-bet" type="text" inputmode="decimal" value="10.00" required></div>
                 </div>
                 <button id="deal-button" class="button" type="submit">Deal</button>
               </div>
@@ -209,6 +213,27 @@
               <button id="stand-button" class="button secondary" type="button">Stand</button>
             </div>
             <div id="casino-result" class="casino-result" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+        <section class="card casino" aria-labelledby="slot-title">
+          <div class="casino-toolbar">
+            <div><span class="casino-tag">Casino</span><h2 id="slot-title">Slot Machine</h2></div>
+          </div>
+          <p class="sub">Match two 7s to win 2× your bet, or three 7s to win 3×.</p>
+          <div class="slot-machine">
+            <div id="slot-reels" class="slot-reels" aria-label="Slot machine result">
+              <div class="slot-reel">?</div><div class="slot-reel">?</div><div class="slot-reel">?</div>
+            </div>
+            <form id="slot-bet-form" novalidate>
+              <div class="bet-row">
+                <div class="field">
+                  <label for="slot-bet">Bet</label>
+                  <div class="amount-wrap"><span aria-hidden="true">$</span><input id="slot-bet" type="text" inputmode="decimal" value="10.00" required></div>
+                </div>
+                <button id="slot-spin-button" class="button" type="submit">Spin</button>
+              </div>
+            </form>
+            <div id="slot-result" class="casino-result" role="status" aria-live="polite">Place a bet and spin.</div>
           </div>
         </section>
       </section>
@@ -259,7 +284,23 @@
       const playerValue = document.getElementById('player-value');
       const casinoStatus = document.getElementById('casino-status');
       const casinoResult = document.getElementById('casino-result');
-      const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
+      const slotBetForm = document.getElementById('slot-bet-form');
+      const slotBetInput = document.getElementById('slot-bet');
+      const slotSpinButton = document.getElementById('slot-spin-button');
+      const slotReels = document.getElementById('slot-reels');
+      const slotResult = document.getElementById('slot-result');
+      const wholeDollar = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0});
+      const money = cents => {
+        const value = BigInt(cents);
+        return `${wholeDollar.format(value / 100n)}.${(value % 100n).toString().padStart(2, '0')}`;
+      };
+      function parseAmount(input) {
+        const match = /^(?:(\d+)(?:\.(\d{0,2}))?|\.(\d{1,2}))$/.exec(input.value.trim());
+        if (!match) return null;
+        const dollars = match[1] || '0';
+        const fraction = match[2] ?? match[3] ?? '';
+        return BigInt(dollars) * 100n + BigInt(fraction.padEnd(2, '0') || '0');
+      }
       const apiBaseUrl = (window.GABEEE_API_BASE_URL || '').replace(/\/+$/, '');
       let sessionToken = sessionStorage.getItem('gabeee_session') || '';
       let recipientAccount = null;
@@ -443,20 +484,19 @@
         event.preventDefault();
         transferStatus.className = 'status';
         transferStatus.textContent = '';
-        const amount = Number(amountInput.value);
+        const cents = parseAmount(amountInput);
         if (!recipientAccount) {
           transferStatus.classList.add('error');
           transferStatus.textContent = 'Search for and select a recipient account.';
           return;
         }
-        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+        if (cents === null || cents <= 0n) {
           transferStatus.classList.add('error');
-          transferStatus.textContent = 'Enter a positive amount within the supported numeric range.';
+          transferStatus.textContent = 'Enter a positive amount with up to 2 decimal places.';
           return;
         }
-        const cents = Math.round(amount * 100);
         try {
-          const result = await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipientUsername:recipientAccount.username,amountCents:cents})});
+          const result = await request('/api/demo-transfers', {method:'POST',body:JSON.stringify({recipientUsername:recipientAccount.username,amountCents:String(cents)})});
           balanceAmount.textContent = money(result.balanceCents);
           if (transactionList.classList.contains('empty')) {
             transactionList.className = '';
@@ -493,17 +533,16 @@
         event.preventDefault();
         withdrawStatus.className = 'status withdrawal-status';
         withdrawStatus.textContent = '';
-        const amount = Number(withdrawAmountInput.value);
-        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+        const cents = parseAmount(withdrawAmountInput);
+        if (cents === null || cents <= 0n) {
           withdrawStatus.classList.add('error');
-          withdrawStatus.textContent = 'Enter a positive amount within the supported numeric range.';
+          withdrawStatus.textContent = 'Enter a positive amount with up to 2 decimal places.';
           return;
         }
-        const cents = Math.round(amount * 100);
         try {
           const result = await request('/api/demo-withdrawals', {
             method:'POST',
-            body:JSON.stringify({amountCents:cents})
+            body:JSON.stringify({amountCents:String(cents)})
           });
           balanceAmount.textContent = money(result.balanceCents);
           withdrawStatus.classList.add('success');
@@ -520,17 +559,16 @@
         event.preventDefault();
         depositStatus.className = 'status deposit-status';
         depositStatus.textContent = '';
-        const amount = Number(depositAmountInput.value);
-        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+        const cents = parseAmount(depositAmountInput);
+        if (cents === null || cents <= 0n) {
           depositStatus.classList.add('error');
-          depositStatus.textContent = 'Enter a positive amount within the supported numeric range.';
+          depositStatus.textContent = 'Enter a positive amount with up to 2 decimal places.';
           return;
         }
-        const cents = Math.round(amount * 100);
         try {
           const result = await request('/api/demo-deposits', {
             method:'POST',
-            body:JSON.stringify({amountCents:cents})
+            body:JSON.stringify({amountCents:String(cents)})
           });
           balanceAmount.textContent = money(result.balanceCents);
           depositStatus.classList.add('success');
@@ -570,7 +608,7 @@
       }
 
       function renderBlackjack(game, balanceCents) {
-        if (typeof balanceCents === 'number') balanceAmount.textContent = money(balanceCents);
+        if (balanceCents != null) balanceAmount.textContent = money(balanceCents);
         renderCards(dealerCards, game.dealer, game.status === 'playing');
         renderCards(playerCards, game.player);
         dealerValue.textContent = game.status === 'playing' ? String(game.dealerValue) : String(game.dealerValue);
@@ -618,16 +656,46 @@
 
       blackjackBetForm.addEventListener('submit', event => {
         event.preventDefault();
-        const amount = Number(blackjackBetInput.value);
-        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
-          casinoResult.textContent = 'Enter a positive bet within the supported numeric range.';
+        const cents = parseAmount(blackjackBetInput);
+        if (cents === null || cents <= 0n) {
+          casinoResult.textContent = 'Enter a positive bet with up to 2 decimal places.';
           return;
         }
-        blackjackAction('/api/blackjack/start', {betCents:Math.round(amount * 100)});
+        blackjackAction('/api/blackjack/start', {betCents:String(cents)});
       });
 
       hitButton.addEventListener('click', () => blackjackAction('/api/blackjack/hit'));
       standButton.addEventListener('click', () => blackjackAction('/api/blackjack/stand'));
+
+      slotBetForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const betCents = parseAmount(slotBetInput);
+        if (betCents === null || betCents <= 0n) {
+          slotResult.textContent = 'Enter a positive bet with up to 2 decimal places.';
+          return;
+        }
+
+        slotSpinButton.disabled = true;
+        slotResult.textContent = 'Spinning…';
+        try {
+          const result = await request('/api/slots/spin', {
+            method:'POST',
+            body:JSON.stringify({betCents:String(betCents)})
+          });
+          balanceAmount.textContent = money(result.balanceCents);
+          [...slotReels.children].forEach((reel, index) => {
+            reel.textContent = result.reels[index];
+          });
+          slotResult.textContent = result.multiplier
+            ? `${result.sevens} sevens! You won ${money(result.payoutCents)} (${result.multiplier}× your bet).`
+            : 'No 7 match. Better luck next time.';
+        } catch (error) {
+          if (error.status === 401) showSignedOut(error.message);
+          slotResult.textContent = error.message;
+        } finally {
+          slotSpinButton.disabled = false;
+        }
+      });
 
       async function initialize() {
         try {

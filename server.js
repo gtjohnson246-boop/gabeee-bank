@@ -1,5 +1,5 @@
 const express = require('express');
-const { randomBytes, scrypt: scryptCallback, timingSafeEqual } = require('node:crypto');
+const { randomBytes, randomInt, scrypt: scryptCallback, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const path = require('node:path');
 
@@ -15,7 +15,7 @@ const sessionLifetimeMs = 24 * 60 * 60 * 1000;
 const maxLoginFailures = 5;
 const loginLockoutMs = 15 * 60 * 1000;
 const gabeeePassword = process.env.GABEEE_PASSWORD;
-const gabeeeBalanceCents = 100_000_000_000;
+const gabeeeBalanceCents = 100_000_000_000n;
 let dummyPasswordRecord;
 const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS || 'http://localhost:3000')
@@ -55,7 +55,13 @@ async function matchesPassword(password, record) {
 }
 
 function publicAccount(account) {
-  return { username: account.username, balanceCents: account.balanceCents };
+  return { username: account.username, balanceCents: String(account.balanceCents) };
+}
+
+function parseCents(value) {
+  if (typeof value === 'string' && /^\d+$/.test(value)) return BigInt(value);
+  if (Number.isSafeInteger(value)) return BigInt(value);
+  return null;
 }
 
 function createSession(account) {
@@ -115,7 +121,7 @@ app.post('/api/auth/register', async (req, res) => {
       username: normalizedUsername,
       passwordSalt: passwordRecord.salt,
       passwordHash: passwordRecord.hash,
-      balanceCents: 0
+      balanceCents: 0n
     };
     accounts.set(normalizedUsername, account);
     res.status(201).json(createSession(account));
@@ -184,40 +190,39 @@ app.post('/api/demo-transfers', requireSignIn, (req, res) => {
   if (!recipient || recipient.username === req.currentAccount.username) {
     return res.status(400).json({ error: 'Choose another registered demo account as the recipient.' });
   }
-  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-    return res.status(400).json({ error: 'Enter a positive amount within the supported numeric range.' });
+  const amount = parseCents(amountCents);
+  if (amount === null || amount <= 0n) {
+    return res.status(400).json({ error: 'Enter a positive amount in cents.' });
   }
-  if (req.currentAccount.balanceCents < amountCents) {
+  if (req.currentAccount.balanceCents < amount) {
     return res.status(409).json({ error: 'Your demo balance is too low for this transfer.' });
   }
-  if (!Number.isSafeInteger(recipient.balanceCents + amountCents)) {
-    return res.status(400).json({ error: 'The recipient balance would exceed the supported numeric range.' });
-  }
 
-  req.currentAccount.balanceCents -= amountCents;
-  recipient.balanceCents += amountCents;
+  req.currentAccount.balanceCents -= amount;
+  recipient.balanceCents += amount;
   res.json({
     simulated: true,
     recipient: { username: recipient.username },
-    balanceCents: req.currentAccount.balanceCents,
+    balanceCents: String(req.currentAccount.balanceCents),
     message: 'No real money was sent.'
   });
 });
 
 function demoWithdrawal(req, res) {
   const { amountCents } = req.body || {};
-  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-    return res.status(400).json({ error: 'Enter a positive amount within the supported numeric range.' });
+  const amount = parseCents(amountCents);
+  if (amount === null || amount <= 0n) {
+    return res.status(400).json({ error: 'Enter a positive amount in cents.' });
   }
-  if (req.currentAccount.balanceCents < amountCents) {
+  if (req.currentAccount.balanceCents < amount) {
     return res.status(409).json({ error: 'Your demo balance is too low for this withdrawal.' });
   }
 
-  req.currentAccount.balanceCents -= amountCents;
+  req.currentAccount.balanceCents -= amount;
   res.json({
     simulated: true,
-    balanceCents: req.currentAccount.balanceCents,
-    withdrawnCents: amountCents,
+    balanceCents: String(req.currentAccount.balanceCents),
+    withdrawnCents: String(amount),
     message: 'No real money was withdrawn.'
   });
 }
@@ -231,18 +236,16 @@ app.post('/api/demo-deposits', requireSignIn, (req, res) => {
   }
 
   const { amountCents } = req.body || {};
-  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-    return res.status(400).json({ error: 'Enter a positive amount within the supported numeric range.' });
-  }
-  if (!Number.isSafeInteger(req.currentAccount.balanceCents + amountCents)) {
-    return res.status(400).json({ error: 'The account balance would exceed the supported numeric range.' });
+  const amount = parseCents(amountCents);
+  if (amount === null || amount <= 0n) {
+    return res.status(400).json({ error: 'Enter a positive amount in cents.' });
   }
 
-  req.currentAccount.balanceCents += amountCents;
+  req.currentAccount.balanceCents += amount;
   res.json({
     simulated: true,
-    balanceCents: req.currentAccount.balanceCents,
-    depositedCents: amountCents,
+    balanceCents: String(req.currentAccount.balanceCents),
+    depositedCents: String(amount),
     message: 'No real money was added.'
   });
 });
@@ -282,7 +285,7 @@ function handValue(cards) {
 function blackjackView(game, revealDealer = false) {
   return {
     status: game.status,
-    betCents: game.betCents,
+    betCents: String(game.betCents),
     player: game.player,
     playerValue: handValue(game.player),
     dealer: revealDealer ? game.dealer : game.dealer.slice(0, 1),
@@ -298,10 +301,10 @@ function settleBlackjack(req, res, game) {
   const dealerValue = handValue(game.dealer);
   const playerBlackjack = game.player.length === 2 && playerValue === 21;
   const dealerBlackjack = game.dealer.length === 2 && dealerValue === 21;
-  let winningsCents = 0;
+  let winningsCents = 0n;
 
   if (playerBlackjack && !dealerBlackjack) {
-    winningsCents = game.betCents + Math.floor(game.betCents * 1.5);
+    winningsCents = game.betCents + (game.betCents * 3n) / 2n;
     game.outcome = 'blackjack';
     game.message = 'Blackjack! You win.';
   } else if (dealerBlackjack && !playerBlackjack) {
@@ -315,11 +318,11 @@ function settleBlackjack(req, res, game) {
     game.outcome = 'bust';
     game.message = 'Bust. Dealer wins.';
   } else if (dealerValue > 21) {
-    winningsCents = game.betCents * 2;
+    winningsCents = game.betCents * 2n;
     game.outcome = 'win';
     game.message = 'Dealer busts. You win.';
   } else if (playerValue > dealerValue) {
-    winningsCents = game.betCents * 2;
+    winningsCents = game.betCents * 2n;
     game.outcome = 'win';
     game.message = 'You win.';
   } else if (playerValue < dealerValue) {
@@ -331,32 +334,30 @@ function settleBlackjack(req, res, game) {
     game.message = 'Push.';
   }
 
-  if (winningsCents > 0) {
-    if (!Number.isSafeInteger(req.currentAccount.balanceCents + winningsCents)) {
-      return res.status(400).json({ error: 'The account balance would exceed the supported numeric range.' });
-    }
+  if (winningsCents > 0n) {
     req.currentAccount.balanceCents += winningsCents;
   }
   blackjackGames.set(req.currentAccount.username, game);
   res.json({
     game: blackjackView(game, true),
-    balanceCents: req.currentAccount.balanceCents
+    balanceCents: String(req.currentAccount.balanceCents)
   });
 }
 
 app.post('/api/blackjack/start', requireSignIn, (req, res) => {
   const { betCents } = req.body || {};
-  if (!Number.isSafeInteger(betCents) || betCents <= 0) {
+  const bet = parseCents(betCents);
+  if (bet === null || bet <= 0n) {
     return res.status(400).json({ error: 'Choose a positive bet.' });
   }
-  if (req.currentAccount.balanceCents < betCents) {
+  if (req.currentAccount.balanceCents < bet) {
     return res.status(409).json({ error: 'Your demo balance is too low for this bet.' });
   }
-  req.currentAccount.balanceCents -= betCents;
+  req.currentAccount.balanceCents -= bet;
   const deck = createDeck();
   const game = {
     deck,
-    betCents,
+    betCents: bet,
     player: [deck.pop(), deck.pop()],
     dealer: [deck.pop(), deck.pop()],
     status: 'playing',
@@ -372,7 +373,7 @@ app.post('/api/blackjack/start', requireSignIn, (req, res) => {
   blackjackGames.set(req.currentAccount.username, game);
   res.json({
     game: blackjackView(game),
-    balanceCents: req.currentAccount.balanceCents
+    balanceCents: String(req.currentAccount.balanceCents)
   });
 });
 
@@ -392,7 +393,7 @@ app.post('/api/blackjack/hit', requireSignIn, (req, res) => {
   blackjackGames.set(req.currentAccount.username, game);
   res.json({
     game: blackjackView(game),
-    balanceCents: req.currentAccount.balanceCents
+    balanceCents: String(req.currentAccount.balanceCents)
   });
 });
 
@@ -403,6 +404,34 @@ app.post('/api/blackjack/stand', requireSignIn, (req, res) => {
   }
   while (handValue(game.dealer) < 17) game.dealer.push(game.deck.pop());
   return settleBlackjack(req, res, game);
+});
+
+const slotSymbols = ['🍒', '🍋', '🍊', '🍇', '7'];
+
+app.post('/api/slots/spin', requireSignIn, (req, res) => {
+  const { betCents } = req.body || {};
+  const bet = parseCents(betCents);
+  if (bet === null || bet <= 0n) {
+    return res.status(400).json({ error: 'Choose a positive bet.' });
+  }
+  if (req.currentAccount.balanceCents < bet) {
+    return res.status(409).json({ error: 'Your demo balance is too low for this bet.' });
+  }
+
+  req.currentAccount.balanceCents -= bet;
+  const reels = Array.from({ length: 3 }, () => slotSymbols[randomInt(slotSymbols.length)]);
+  const sevens = reels.filter(symbol => symbol === '7').length;
+  const multiplier = sevens === 3 ? 3 : sevens === 2 ? 2 : 0;
+  const payoutCents = bet * BigInt(multiplier);
+  req.currentAccount.balanceCents += payoutCents;
+
+  res.json({
+    reels,
+    sevens,
+    multiplier,
+    payoutCents: String(payoutCents),
+    balanceCents: String(req.currentAccount.balanceCents)
+  });
 });
 
 async function startServer() {

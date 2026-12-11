@@ -1,6 +1,6 @@
 # Gabeee Bank demo
 
-A small Node/Express app with username/password accounts, a searchable demo account directory, virtual-balance transfers, and blackjack casino play. No real money is moved.
+A small Node/Express app with username/password accounts, a searchable demo account directory, virtual-balance transfers, and blackjack and slot-machine casino games. No real money is moved.
 
 ## Run locally
 
@@ -21,6 +21,8 @@ The frontend is static on GitHub Pages (currently configured to publish the `mai
 4. Publish the changes to `main`; GitHub Pages will deploy the static frontend from the configured branch root.
 
 For local development, set `GABEEE_PASSWORD` and run `npm start`; the API origin defaults to the same local server. Passwords are hashed with scrypt. New accounts require a password of at least 8 characters; the seeded account password can be shorter for this demo. Sign-in is temporarily locked after repeated failed attempts. Sessions last up to 24 hours and account balances, accounts, and sessions are held in memory, so they reset when the server restarts.
+
+Balances and bets use arbitrary-precision cents. In the slot machine, two 7s pay 2× the bet and three 7s pay 3× the bet; other spins pay nothing.
 
 ## Important
 
