@@ -76,6 +76,29 @@
     .history{margin-top:20px}
     .history-title{display:flex;justify-content:space-between;margin-bottom:12px}
     .history-title span{font-size:12px;color:#8090a1}
+    .casino{margin-top:20px;background:linear-gradient(145deg,#102a21,#183b2e);color:#eef7f3;border-color:#1c4a3a}
+    .casino h2{font-size:21px;color:#fff}
+    .casino .sub{color:#adcac0}
+    .casino-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .casino-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#b8dbc7}
+    .blackjack-table{border:1px solid #6b9b88;border-radius:18px;padding:20px;background:radial-gradient(circle at 50% 30%,#24604a,#163e30 70%)}
+    .hand-row{min-height:118px}
+    .hand-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.07em;color:#bdd4ca}
+    .hand-label strong{color:#fff;font-size:13px;text-transform:none;letter-spacing:0}
+    .cards{display:flex;gap:8px;min-height:82px}
+    .playing-card{width:58px;height:78px;border-radius:8px;background:#fff;color:#1d2d28;border:1px solid #dfe7e3;box-shadow:0 5px 12px #071b1433;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-family:Georgia,serif;font-size:18px;font-weight:800}
+    .playing-card.red{color:#b43d3d}
+    .playing-card.back{align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#d0af66,#d0af66 5px,#b9964e 5px,#b9964e 10px);border:3px solid #f6ead0;color:#fff;font-size:22px}
+    .casino-status{min-height:22px;margin:14px 0 12px;text-align:center;font-weight:750;color:#fff}
+    .bet-row{display:flex;gap:10px;align-items:flex-end}
+    .bet-row .field{flex:1;margin:0}
+    .bet-row label{color:#d4e4dc}
+    .bet-row input{background:#f8fbf9}
+    .casino-actions{display:flex;gap:8px}
+    .casino-actions .button{background:#e5bd62;color:#18382d}
+    .casino-actions .button:hover{background:#f0cb75}
+    .casino-actions .button.secondary{background:#eef3f6;color:#33445a}
+    .casino-result{margin-top:12px;text-align:center;font-size:13px;min-height:20px;color:#cfe0d8}
     .empty{padding:20px 12px;text-align:center;color:#8391a0;font-size:13px;border:1px dashed #dce5ed;border-radius:12px}
     .row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #edf1f5}
     .who{font-size:13px;font-weight:650;overflow-wrap:anywhere}
@@ -158,6 +181,36 @@
             </form>
           </section>
         </div>
+        <section class="card casino" aria-labelledby="casino-title">
+          <div class="casino-toolbar">
+            <div><span class="casino-tag">Casino</span><h2 id="casino-title">Blackjack</h2></div>
+          </div>
+          <div class="blackjack-table">
+            <div class="hand-row">
+              <div class="hand-label"><span>Dealer</span><strong id="dealer-value">—</strong></div>
+              <div id="dealer-cards" class="cards"><div class="playing-card back">G</div></div>
+            </div>
+            <div class="casino-status" id="casino-status" role="status" aria-live="polite">Place a bet to begin.</div>
+            <div class="hand-row">
+              <div class="hand-label"><span>Your hand</span><strong id="player-value">—</strong></div>
+              <div id="player-cards" class="cards"></div>
+            </div>
+            <form id="blackjack-bet-form" novalidate>
+              <div class="bet-row">
+                <div class="field">
+                  <label for="blackjack-bet">Bet</label>
+                  <div class="amount-wrap"><span aria-hidden="true">$</span><input id="blackjack-bet" type="number" inputmode="decimal" min="0.01" step="0.01" value="10.00" required></div>
+                </div>
+                <button id="deal-button" class="button" type="submit">Deal</button>
+              </div>
+            </form>
+            <div id="blackjack-actions" class="casino-actions" hidden>
+              <button id="hit-button" class="button" type="button">Hit</button>
+              <button id="stand-button" class="button secondary" type="button">Stand</button>
+            </div>
+            <div id="casino-result" class="casino-result" role="status" aria-live="polite"></div>
+          </div>
+        </section>
       </section>
     </main>
     <footer>Gabeee Bank demo · Virtual balances only · No real money moves · Not a financial service</footer>
@@ -194,6 +247,18 @@
       const depositForm = document.getElementById('deposit-form');
       const depositAmountInput = document.getElementById('deposit-amount-input');
       const depositStatus = document.getElementById('deposit-status');
+      const blackjackBetForm = document.getElementById('blackjack-bet-form');
+      const blackjackBetInput = document.getElementById('blackjack-bet');
+      const dealButton = document.getElementById('deal-button');
+      const blackjackActions = document.getElementById('blackjack-actions');
+      const hitButton = document.getElementById('hit-button');
+      const standButton = document.getElementById('stand-button');
+      const dealerCards = document.getElementById('dealer-cards');
+      const playerCards = document.getElementById('player-cards');
+      const dealerValue = document.getElementById('dealer-value');
+      const playerValue = document.getElementById('player-value');
+      const casinoStatus = document.getElementById('casino-status');
+      const casinoResult = document.getElementById('casino-result');
       const money = cents => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(cents / 100);
       const apiBaseUrl = (window.GABEEE_API_BASE_URL || '').replace(/\/+$/, '');
       let sessionToken = sessionStorage.getItem('gabeee_session') || '';
@@ -221,6 +286,7 @@
         bankPanel.hidden = true;
         signInPanel.hidden = false;
         signInStatus.textContent = message;
+        resetBlackjack();
       }
 
       function showSignedIn(user) {
@@ -230,6 +296,7 @@
         userAccount.textContent = `@${user.username}`;
         balanceAmount.textContent = money(user.balanceCents);
         depositCard.hidden = user.username !== 'gabe' && user.username !== 'gabeee';
+        resetBlackjack();
       }
 
       function clearAccountResults(message = '') {
@@ -475,6 +542,92 @@
           depositStatus.textContent = error.message;
         }
       });
+
+      function renderCard(card) {
+        const element = document.createElement('div');
+        element.className = 'playing-card';
+        if (card.suit === 'hearts' || card.suit === 'diamonds') element.classList.add('red');
+        const suit = {spades:'♠', hearts:'♥', diamonds:'♦', clubs:'♣'}[card.suit];
+        const corner = document.createElement('span');
+        corner.textContent = card.rank;
+        const symbol = document.createElement('span');
+        symbol.textContent = suit;
+        element.append(corner, symbol);
+        return element;
+      }
+
+      function renderCards(container, cards, hideFirst = false) {
+        container.replaceChildren();
+        cards.forEach((card, index) => {
+          container.append(renderCard(card));
+        });
+        if (hideFirst && cards.length === 1) {
+          const back = document.createElement('div');
+          back.className = 'playing-card back';
+          back.textContent = 'G';
+          container.append(back);
+        }
+      }
+
+      function renderBlackjack(game, balanceCents) {
+        if (typeof balanceCents === 'number') balanceAmount.textContent = money(balanceCents);
+        renderCards(dealerCards, game.dealer, game.status === 'playing');
+        renderCards(playerCards, game.player);
+        dealerValue.textContent = game.status === 'playing' ? String(game.dealerValue) : String(game.dealerValue);
+        playerValue.textContent = String(game.playerValue);
+        casinoStatus.textContent = game.message || (game.status === 'playing' ? 'Your turn.' : 'Hand complete.');
+        blackjackActions.hidden = game.status !== 'playing';
+        blackjackBetForm.hidden = game.status === 'playing';
+        casinoResult.textContent = game.status === 'finished'
+          ? `${game.message} Bet: ${money(game.betCents)}`
+          : `Bet: ${money(game.betCents)}`;
+      }
+
+      function resetBlackjack() {
+        blackjackActions.hidden = true;
+        blackjackBetForm.hidden = false;
+        casinoStatus.textContent = 'Place a bet to begin.';
+        casinoResult.textContent = '';
+        playerCards.replaceChildren();
+        dealerCards.replaceChildren();
+        const back = document.createElement('div');
+        back.className = 'playing-card back';
+        back.textContent = 'G';
+        dealerCards.append(back);
+        dealerValue.textContent = '—';
+        playerValue.textContent = '—';
+      }
+
+      async function blackjackAction(endpoint, body = {}) {
+        casinoResult.textContent = '';
+        hitButton.disabled = true;
+        standButton.disabled = true;
+        dealButton.disabled = true;
+        try {
+          const result = await request(endpoint, {method:'POST',body:JSON.stringify(body)});
+          renderBlackjack(result.game, result.balanceCents);
+        } catch (error) {
+          if (error.status === 401) showSignedOut(error.message);
+          casinoResult.textContent = error.message;
+        } finally {
+          hitButton.disabled = false;
+          standButton.disabled = false;
+          dealButton.disabled = false;
+        }
+      }
+
+      blackjackBetForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const amount = Number(blackjackBetInput.value);
+        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+          casinoResult.textContent = 'Enter a positive bet within the supported numeric range.';
+          return;
+        }
+        blackjackAction('/api/blackjack/start', {betCents:Math.round(amount * 100)});
+      });
+
+      hitButton.addEventListener('click', () => blackjackAction('/api/blackjack/hit'));
+      standButton.addEventListener('click', () => blackjackAction('/api/blackjack/stand'));
 
       async function initialize() {
         try {

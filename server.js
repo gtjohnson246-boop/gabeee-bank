@@ -8,6 +8,7 @@ const port = Number(process.env.PORT) || 3000;
 const scrypt = promisify(scryptCallback);
 const accounts = new Map();
 const sessions = new Map();
+const blackjackGames = new Map();
 const pendingUsernames = new Set();
 const loginFailures = new Map();
 const sessionLifetimeMs = 24 * 60 * 60 * 1000;
@@ -244,6 +245,164 @@ app.post('/api/demo-deposits', requireSignIn, (req, res) => {
     depositedCents: amountCents,
     message: 'No real money was added.'
   });
+});
+
+function createDeck() {
+  const suits = ['spades', 'hearts', 'diamonds', 'clubs'];
+  const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const deck = [];
+  for (const suit of suits) {
+    for (const rank of ranks) {
+      deck.push({ rank, suit });
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randomBytes(2).readUInt16BE(0) % (i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function cardValue(card) {
+  if (card.rank === 'A') return 11;
+  if (['K', 'Q', 'J'].includes(card.rank)) return 10;
+  return Number(card.rank);
+}
+
+function handValue(cards) {
+  let total = cards.reduce((sum, card) => sum + cardValue(card), 0);
+  let aces = cards.filter(card => card.rank === 'A').length;
+  while (total > 21 && aces > 0) {
+    total -= 10;
+    aces--;
+  }
+  return total;
+}
+
+function blackjackView(game, revealDealer = false) {
+  return {
+    status: game.status,
+    betCents: game.betCents,
+    player: game.player,
+    playerValue: handValue(game.player),
+    dealer: revealDealer ? game.dealer : game.dealer.slice(0, 1),
+    dealerValue: revealDealer ? handValue(game.dealer) : cardValue(game.dealer[0]),
+    message: game.message || '',
+    outcome: game.outcome || null
+  };
+}
+
+function settleBlackjack(req, res, game) {
+  game.status = 'finished';
+  const playerValue = handValue(game.player);
+  const dealerValue = handValue(game.dealer);
+  const playerBlackjack = game.player.length === 2 && playerValue === 21;
+  const dealerBlackjack = game.dealer.length === 2 && dealerValue === 21;
+  let winningsCents = 0;
+
+  if (playerBlackjack && !dealerBlackjack) {
+    winningsCents = game.betCents + Math.floor(game.betCents * 1.5);
+    game.outcome = 'blackjack';
+    game.message = 'Blackjack! You win.';
+  } else if (dealerBlackjack && !playerBlackjack) {
+    game.outcome = 'dealer-blackjack';
+    game.message = 'Dealer blackjack.';
+  } else if (playerBlackjack && dealerBlackjack) {
+    winningsCents = game.betCents;
+    game.outcome = 'push';
+    game.message = 'Both have blackjack. Push.';
+  } else if (playerValue > 21) {
+    game.outcome = 'bust';
+    game.message = 'Bust. Dealer wins.';
+  } else if (dealerValue > 21) {
+    winningsCents = game.betCents * 2;
+    game.outcome = 'win';
+    game.message = 'Dealer busts. You win.';
+  } else if (playerValue > dealerValue) {
+    winningsCents = game.betCents * 2;
+    game.outcome = 'win';
+    game.message = 'You win.';
+  } else if (playerValue < dealerValue) {
+    game.outcome = 'lose';
+    game.message = 'Dealer wins.';
+  } else {
+    winningsCents = game.betCents;
+    game.outcome = 'push';
+    game.message = 'Push.';
+  }
+
+  if (winningsCents > 0) {
+    if (!Number.isSafeInteger(req.currentAccount.balanceCents + winningsCents)) {
+      return res.status(400).json({ error: 'The account balance would exceed the supported numeric range.' });
+    }
+    req.currentAccount.balanceCents += winningsCents;
+  }
+  blackjackGames.set(req.currentAccount.username, game);
+  res.json({
+    game: blackjackView(game, true),
+    balanceCents: req.currentAccount.balanceCents
+  });
+}
+
+app.post('/api/blackjack/start', requireSignIn, (req, res) => {
+  const { betCents } = req.body || {};
+  if (!Number.isSafeInteger(betCents) || betCents <= 0) {
+    return res.status(400).json({ error: 'Choose a positive bet.' });
+  }
+  if (req.currentAccount.balanceCents < betCents) {
+    return res.status(409).json({ error: 'Your demo balance is too low for this bet.' });
+  }
+  req.currentAccount.balanceCents -= betCents;
+  const deck = createDeck();
+  const game = {
+    deck,
+    betCents,
+    player: [deck.pop(), deck.pop()],
+    dealer: [deck.pop(), deck.pop()],
+    status: 'playing',
+    message: '',
+    outcome: null
+  };
+
+  const playerValue = handValue(game.player);
+  const dealerValue = handValue(game.dealer);
+  if (playerValue === 21 || dealerValue === 21) {
+    return settleBlackjack(req, res, game);
+  }
+  blackjackGames.set(req.currentAccount.username, game);
+  res.json({
+    game: blackjackView(game),
+    balanceCents: req.currentAccount.balanceCents
+  });
+});
+
+app.post('/api/blackjack/hit', requireSignIn, (req, res) => {
+  const game = blackjackGames.get(req.currentAccount.username);
+  if (!game || game.status !== 'playing') {
+    return res.status(409).json({ error: 'Start a new blackjack hand first.' });
+  }
+  game.player.push(game.deck.pop());
+  if (handValue(game.player) > 21) {
+    return settleBlackjack(req, res, game);
+  }
+  if (handValue(game.player) === 21) {
+    while (handValue(game.dealer) < 17) game.dealer.push(game.deck.pop());
+    return settleBlackjack(req, res, game);
+  }
+  blackjackGames.set(req.currentAccount.username, game);
+  res.json({
+    game: blackjackView(game),
+    balanceCents: req.currentAccount.balanceCents
+  });
+});
+
+app.post('/api/blackjack/stand', requireSignIn, (req, res) => {
+  const game = blackjackGames.get(req.currentAccount.username);
+  if (!game || game.status !== 'playing') {
+    return res.status(409).json({ error: 'Start a new blackjack hand first.' });
+  }
+  while (handValue(game.dealer) < 17) game.dealer.push(game.deck.pop());
+  return settleBlackjack(req, res, game);
 });
 
 async function startServer() {

@@ -1,6 +1,6 @@
 # Gabeee Bank demo
 
-A small Node/Express app with username/password accounts, a searchable demo account directory, and virtual-balance transfers. No real money is moved.
+A small Node/Express app with username/password accounts, a searchable demo account directory, virtual-balance transfers, and blackjack casino play. No real money is moved.
 
 ## Run locally
 
